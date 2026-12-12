@@ -2610,6 +2610,40 @@ html:-webkit-full-screen{ background:var(--bg); }
 </style>
 </head>
 <body>
+<div id="djz-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#cdeee4,#f7e3c3 55%,#e3dcf5);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+  <div style="background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.7);border-radius:24px;padding:32px 28px;width:min(320px,86vw);text-align:center;box-shadow:0 12px 40px rgba(60,80,70,.18)">
+    <div style="font-size:20px;font-weight:700;color:#173b2f;margin-bottom:6px">打句子学英语</div>
+    <div style="font-size:13px;color:#4a6358;margin-bottom:18px">家人专用，请输入密码</div>
+    <input id="djz-gate-pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="密码" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border-radius:14px;border:1px solid rgba(23,59,47,.25);background:rgba(255,255,255,.85);text-align:center;outline:none">
+    <button id="djz-gate-btn" style="width:100%;margin-top:12px;font-size:16px;font-weight:600;padding:12px;border:none;border-radius:14px;background:#1d7a52;color:#fff;cursor:pointer">进入</button>
+    <div id="djz-gate-err" style="font-size:13px;color:#c0392b;margin-top:10px;min-height:16px"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var H = "f385bb971ac81e6d3bcdffde5cf6dc05479b44f10d66e173f4cf437ceec7a45d";
+  function done(){ var g=document.getElementById('djz-gate'); if(g) g.remove(); }
+  try { if (localStorage.getItem('djz_gate') === H) { done(); return; } } catch(e) {}
+  document.documentElement.style.overflow = 'hidden';
+  function check(){
+    var v = document.getElementById('djz-gate-pw').value.trim();
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode('djz:' + v)).then(function(buf){
+      var hex = Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+      if (hex === H) {
+        try { localStorage.setItem('djz_gate', H); } catch(e) {}
+        document.documentElement.style.overflow = '';
+        done();
+      } else {
+        document.getElementById('djz-gate-err').textContent = '密码不对，再试一次';
+        document.getElementById('djz-gate-pw').value = '';
+      }
+    });
+  }
+  document.getElementById('djz-gate-btn').addEventListener('click', check);
+  document.getElementById('djz-gate-pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') check(); });
+})();
+</script>
+
 <div class="wrap">
 
   <!-- ======= stats ======= -->
