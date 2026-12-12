@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="referrer" content="no-referrer" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#cdeee4" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e3f0fb" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1514" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -203,7 +203,7 @@
     flex-wrap:nowrap; gap:5px; font-size:11.5px; }
   .type-stage .meta .tag{ padding:2px 6px; white-space:nowrap; }
   .type-stage .meta #mScene{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
-  .type-stage .meta #mLessonTotal,.type-stage .meta #mLevel,.type-stage .meta #mIdx{ flex:none; white-space:nowrap; }
+  .type-stage .meta #mLessonTotal,.type-stage .meta #mLevel{ flex:none; white-space:nowrap; }
   /* 横线下方的信息区：状态/反馈/读音/音源都挪到输入横线下面，中间只留横线 */
   .below-stage{ margin-top:10px; }
   .below-stage .ipa-line{ margin-top:8px; }
@@ -1025,11 +1025,12 @@
     font-size:15px; font-weight:800; padding:0; letter-spacing:-.01em; line-height:1.15;
     display:block; text-align:center;
   }
-  /* 环形进度：正确率圆环（数值由页尾脚本跟随 stAcc 同步） */
+  /* 环形进度：每百对率圆环（数值由页尾脚本跟随 stAcc 同步） */
+  .srow .stat b.acc-pending{ font-size:12px; color:var(--ink2); }   /* 未满 100 句显示 n/100 进度，小一号弱化，不冒充对率 */
   .ringcell{ flex:.9 1 0; display:flex; align-items:center; justify-content:center; min-width:0; padding:0 2px; }
   .ring{
     width:56px; height:56px; border-radius:50%; flex:none;
-    background:conic-gradient(var(--ref-green) 0deg, rgba(30,50,40,.10) 0deg);
+    background:conic-gradient(var(--accent) 0deg, rgba(30,50,40,.10) 0deg);
     display:flex; align-items:center; justify-content:center;
   }
   .ring-in{
@@ -1444,7 +1445,6 @@
   .spk-ic svg{ width:28px; height:28px; }
   .type-stage .meta{ margin-top:10px; }
   .type-stage .meta .tag{ background:var(--chip); color:var(--ink2); border-radius:999px; padding:4px 10px; font-weight:600; }
-  .type-stage .meta #mIdx{ color:var(--ink2); font-weight:600; }
   .slots{
     background:var(--stage); border:1px solid var(--line); border-radius:20px; box-shadow:none;
     padding:18px 16px 14px; margin-top:10px; min-height:88px;
@@ -1611,7 +1611,7 @@
      1)【第一优先级】顶部统计极致压缩：两排都改成「图标+标签+数值」单行横排，
         图标缩到 11px、细笔画、低透明，分隔线降为 5% 发丝线，卡片内边距
         4px、两排间距 5px、阴影去掉——两排总高约从 150px 压到 76px，
-        所有数据（等级/进度/今日/打卡/到期复习/正确率环/计时/正确率/
+        所有数据（等级/进度/今日/打卡/到期复习/每百对率环/计时/每百对率/
         连对/错题/星星）与功能一个不少；
      2) 底部两层固定栏不再遮挡正文：主导航（.dock，负责页面切换）悬在
         快捷工具栏（.mobilebar，负责上一句/听语音/慢速/下一句辅助功能）
@@ -2474,7 +2474,7 @@ html.kb-compact .slots{ max-height:calc(var(--kb-vh,100dvh) * 0.40); }
    下拉选单统一层（真机反馈：Pad 上系统原生下拉是纯白面板 +
    大号异体字，与液态玻璃界面脱节）。原生 <select> 的弹出菜单
    在 iOS/iPadOS 上无法用 CSS 改样式，所以全 App 11 个下拉
-   （顶部三下拉 + 设置内全部 + 每日目标 + 导入分类）点开时
+   （顶部三下拉 + 设置内全部 + 导入分类）点开时
    一律拦下系统菜单，改开贴着下拉框的玻璃选单（见页尾脚本
    openSelPicker：向下展开、底部空间不够自动向上翻、长列表
    选单内滚动、不顶动布局、层级压过底部导航与打字横线）。
@@ -2866,6 +2866,1579 @@ html.kb-compact .brandbar{ display:none !important; }
 .confirm-btns .btn.primary{ color:var(--accent-ink) !important;
   background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 84%, #ffffff 16%), var(--accent)) !important; }
 </style>
+<style>
+/* ============================================================
+   精致化迭代层（外部评审 8.2/10 的 5 点，不推倒重做，只加新层）：
+   1) 顶部数据区：图标/数字/间距统一，数字加大加粗、标签缩小弱化；
+   2) 背景收敛：默认档浅蓝+白为主、淡紫辅助；各配色档光晕收敛到
+      该档主色系浅色调（走 --accent/--bg 变量），深色档保持深色；
+      液态玻璃质感保留并加强；
+   3) 核心输入区：实底加厚、主色描边+层级阴影、聚焦时描边加深，
+      高度下限抬高且为卡内唯一弹性区，长句在区内滚动不撑破满屏；
+   4) 按钮统一：上一句/提示/下一句同高同圆角（下一句主色保留），
+      底下四按钮同高同圆角、权重低于主按钮行；
+   5) 底部导航变轻：更薄更透、边框与阴影弱化，选中态仍清晰。
+   品牌栏/齿轮/登录/设置中心/题库/打字行为/键盘紧凑/字体不动。
+   ============================================================ */
+
+/* ---------- 2) 背景收敛 ---------- */
+/* 命名配色档：光晕只用该档主色的浅色调 + 底色向白提亮，不再多色乱撞 */
+:root[data-theme] body{
+  background:
+    radial-gradient(900px 560px at 8% -6%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%),
+    radial-gradient(820px 560px at 96% 108%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
+    linear-gradient(170deg, color-mix(in srgb, var(--bg) 62%, #ffffff) 0%, color-mix(in srgb, var(--bg) 88%, #ffffff) 55%, var(--bg) 100%);
+  background-attachment:fixed;
+}
+/* 深色配色档：保持深色，光晕降到主色低透明 */
+:root[data-theme="night"] body, :root[data-theme="nord"] body,
+:root[data-theme="wabi"] body, :root[data-theme="inkblack"] body{
+  background:
+    radial-gradient(820px 520px at 8% -6%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 62%),
+    radial-gradient(760px 520px at 96% 108%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
+    linear-gradient(170deg, color-mix(in srgb, var(--bg) 92%, #ffffff) 0%, var(--bg) 60%, color-mix(in srgb, var(--bg) 90%, #000000) 100%);
+  background-attachment:fixed;
+}
+/* 默认档（跟随系统）浅色：浅蓝+白为主，右下淡紫辅助，饱和度明显降低 */
+@media (prefers-color-scheme: light){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(900px 560px at 8% -6%, rgba(125,190,245,.34), transparent 62%),
+      radial-gradient(820px 560px at 96% 108%, rgba(167,150,240,.26), transparent 62%),
+      linear-gradient(170deg,#eef6fd 0%,#f7fbfe 52%,#f3f5fc 100%);
+    background-attachment:fixed;
+  }
+}
+/* 默认档深色：深蓝灰底 + 主色微光，不再四色弥散 */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(820px 520px at 8% -6%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
+      radial-gradient(760px 520px at 96% 108%, rgba(130,120,220,.12), transparent 62%),
+      linear-gradient(170deg,#141c1a 0%,#101614 58%,#0e1216 100%);
+    background-attachment:fixed;
+  }
+}
+/* 玻璃降饱和：底色收敛后玻璃不再需要高饱和折射，长期看不累 */
+.srow,.card,.panel:not(#panel-practice).show,
+.morefunc-panel,.settings-panel,.listen-bar,.song-bar,.lp-panel{
+  -webkit-backdrop-filter:blur(22px) saturate(150%); backdrop-filter:blur(22px) saturate(150%);
+}
+.toolbar.slim .selgroup select,.seg,.seg button.on,
+.navbtn:not(.primary),.ana-toggle-row .btn,.morefunc-btn,.tab:not(.on),
+.icon-btn,.fs-btn{
+  -webkit-backdrop-filter:blur(18px) saturate(145%); backdrop-filter:blur(18px) saturate(145%);
+}
+.srow,.card{ box-shadow:var(--glass-inset), var(--glass-shadow-sm) !important; }
+
+/* ---------- 1) 顶部数据区：数字突出、标签退后、规格统一 ---------- */
+.topbar{ gap:8px; }
+.srow{ padding:10px 8px; border-radius:18px; }
+.srow .stat{ gap:3px; padding:2px 4px; }
+.srow .stat + .stat,.srow .ringcell + .stat{
+  border-left:1px solid color-mix(in srgb, var(--ink) 6%, transparent) !important;
+}
+.srow .shead{ font-size:10.5px; font-weight:600; letter-spacing:.02em;
+  color:var(--ink2); opacity:.85; gap:3px; line-height:1.2; }
+.srow .sic{ width:12px; height:12px; stroke-width:3.2; opacity:.8; }
+.srow .stat b{ font-size:16px; font-weight:800; line-height:1.15; letter-spacing:-.01em; }
+.srow .stat.progwrap b{ font-size:16px; }
+.srow .lvlcell .lvl{ font-size:15px; font-weight:800; line-height:1.15; }
+.ringcell{ flex:.62 1 0; }
+.ring{ width:38px; height:38px; }
+.ring-in{ width:30px; height:30px; font-size:10.5px; font-weight:800; }
+
+/* ---------- 3) 核心输入区：视觉中心 ---------- */
+/* 弹性链：题目卡与打字区可收缩，长句只在输入区内滚动，按钮行不被顶走 */
+#panel-practice.show{ flex:1 1 auto; min-height:0; }
+.card{ flex:1 1 auto; min-height:0; }
+/* 打字区不被按钮行压住：最小高度按内容（题目+标签+输入区下限），
+   连听条出现等总高超屏时整页内部滚动（原兜底），输入区完整可见 */
+.card > .type-stage{ flex:1 1 auto; min-height:min-content; }
+.slots{
+  flex:1 1 auto; min-height:104px; max-height:clamp(150px,32dvh,340px);
+  overflow-y:auto; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; align-content:safe center;
+  padding:20px 18px 16px; border-radius:18px;
+  border:1.5px solid color-mix(in srgb, var(--accent) 30%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
+    0 12px 30px color-mix(in srgb, var(--ink) 9%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent) !important;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+/* 光标在输入区内时描边加深+主色光环，第一眼知道在哪打字 */
+.slots:focus-within{
+  border-color:color-mix(in srgb, var(--accent) 58%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
+    0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 12px 30px color-mix(in srgb, var(--ink) 9%, transparent) !important;
+}
+.listen-caption{ border-radius:18px; }
+@media (prefers-reduced-motion: reduce){ .slots{ transition:none; } }
+
+/* ---------- 4) 按钮统一 ---------- */
+.navrow{ gap:8px; align-items:stretch; }
+.navbtn,.navbtn.hintbtn{
+  min-height:52px; border-radius:16px; padding:6px 10px;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.navbtn{ font-size:16.5px; font-weight:700; }
+.navbtn.hintbtn{ font-size:15px; font-weight:600; flex:.68; }
+.ana-toggle-row{ gap:8px; align-items:stretch; }
+.ana-toggle-row .btn{
+  min-height:44px; border-radius:14px; padding:6px 4px;
+  font-size:13.5px; font-weight:600;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+}
+
+/* ---------- 5) 底部导航变轻 ---------- */
+:root{ --r2-dock-h:58px; }
+.dock{
+  padding:5px 8px;
+  background:color-mix(in srgb, var(--card) 52%, transparent) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(150%); backdrop-filter:blur(20px) saturate(150%);
+  border-color:rgba(255,255,255,.45) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
+    0 8px 24px rgba(38,64,86,.10), 0 1px 4px rgba(38,64,86,.06) !important;
+}
+.dock-it{ min-height:46px; font-size:11.5px; gap:1px; padding:3px 2px; }
+.dock-it svg{ width:21px; height:21px; }
+.dock-it.on{ font-weight:700; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) .dock{
+    border-color:rgba(255,255,255,.14) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),
+      0 8px 24px rgba(0,0,0,.30), 0 1px 4px rgba(0,0,0,.22) !important;
+  }
+}
+:root[data-theme="night"] .dock,:root[data-theme="nord"] .dock,
+:root[data-theme="wabi"] .dock,:root[data-theme="inkblack"] .dock{
+  border-color:rgba(255,255,255,.14) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),
+    0 8px 24px rgba(0,0,0,.30), 0 1px 4px rgba(0,0,0,.22) !important;
+}
+
+/* ---------- 手机竖屏 ---------- */
+@media (max-width:640px){
+  .srow{ padding:8px 6px; border-radius:16px; }
+  .srow .stat{ gap:2px; padding:1px 2px; }
+  .srow .shead{ font-size:10px; }
+  .srow .sic{ width:11px; height:11px; }
+  .srow .stat b,.srow .stat.progwrap b{ font-size:14.5px; }
+  .srow .lvlcell .lvl{ font-size:13.5px; }
+  .ring{ width:34px; height:34px; }
+  .ring-in{ width:27px; height:27px; font-size:10px; }
+  .slots{ min-height:92px; padding:16px 14px 13px; border-radius:16px; }
+  .navbtn,.navbtn.hintbtn{ min-height:48px; border-radius:15px; }
+  .navbtn{ font-size:15.5px; }
+  .navbtn.hintbtn{ font-size:14px; }
+  .ana-toggle-row{ gap:6px; }
+  .ana-toggle-row .btn{ min-height:42px; border-radius:13px; font-size:12.5px; }
+}
+@media (max-width:400px){
+  .srow .stat b,.srow .stat.progwrap b{ font-size:13.5px; }
+  .srow .lvlcell .lvl{ font-size:12.5px; }
+  .srow .shead{ font-size:9.5px; }
+}
+
+/* ---------- 矮横屏（手机横屏）：收紧但规格仍统一，dock 右侧竖排不变 ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  .srow{ padding:5px 6px; border-radius:14px; }
+  .srow .stat{ gap:1px; padding:1px 2px; }
+  .srow .shead{ font-size:9.5px; }
+  .srow .sic{ width:10px; height:10px; }
+  .srow .stat b,.srow .stat.progwrap b{ font-size:13px; }
+  .srow .lvlcell .lvl{ font-size:12px; }
+  .ring{ width:30px; height:30px; }
+  .ring-in{ width:24px; height:24px; font-size:9px; }
+  .slots{ min-height:64px; padding:11px 12px 9px; border-radius:14px; }
+  .navbtn,.navbtn.hintbtn{ min-height:40px; border-radius:13px; font-size:14.5px; }
+  .navbtn.hintbtn{ font-size:13.5px; }
+  .ana-toggle-row .btn{ min-height:36px; border-radius:11px; font-size:12px; }
+  .dock{ padding:7px 5px; }
+  .dock-it{ min-height:0; padding:5px 7px; }
+  .dock-it svg{ width:20px; height:20px; }
+}
+
+/* ============================================================
+   补充三项（分项最低分：字体与图标 7.5 / 专业感 7.8）：
+   A) 字体阶梯：一套层级——品牌 19 / 题目 clamp(25,6vw,30) /
+      数字 16 / 主按钮 16 / 次按钮与下拉 14 / 标签 12 /
+      辅助 12.5；字重只用 400 常规 / 600 中粗 / 800 粗三档；
+      数字 tabular-nums；同类元素同字号（主按钮行三颗同 16，
+      四按钮同 14，三下拉同 14，分段同 14）。
+   B) 图标阶梯：数据区 12 / 按钮 16 / 菜单 18 / 顶栏与底栏 20 /
+      题目喇叭 22，渲染线宽统一约 1.8px、圆头圆角；齿轮由实心
+      换线性描边与头像同风格；按键音选项与歌名去掉 emoji。
+   C) 液态玻璃加强：半透明、模糊饱和、高光描边、镜面反射、
+      胶囊圆角、按压回弹全部保留并打磨（苹果感是特色）；
+      专业感靠色彩收敛（浅蓝白+紫）与字体图标统一。
+   ============================================================ */
+/* C) 液态玻璃加强（用户纠正：苹果感是特色，不减反增）：
+   半透明 + 背景模糊饱和 + 高光描边 + 镜面反射 + 胶囊圆角 +
+   按下缩放回弹，浮层玻璃选单保留；专业感靠色彩收敛与字体
+   图标统一，不靠削弱玻璃。输入区实底清晰、边缘带玻璃高光。 */
+:root{
+  --glass-bg:linear-gradient(135deg,
+    color-mix(in srgb, var(--card) 52%, transparent),
+    color-mix(in srgb, var(--card) 26%, transparent) 55%,
+    color-mix(in srgb, var(--card) 40%, transparent));
+  --glass-bg-strong:linear-gradient(135deg,
+    color-mix(in srgb, var(--card) 68%, transparent),
+    color-mix(in srgb, var(--card) 42%, transparent) 55%,
+    color-mix(in srgb, var(--card) 56%, transparent));
+  --glass-border:rgba(255,255,255,.72);
+  --glass-inset:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35),
+    inset 1px 0 0 rgba(255,255,255,.45), inset -1px 0 0 rgba(255,255,255,.30);
+}
+.srow,.card,.panel:not(#panel-practice).show,
+.morefunc-panel,.settings-panel,.listen-bar,.song-bar,.lp-panel{
+  -webkit-backdrop-filter:blur(22px) saturate(185%); backdrop-filter:blur(22px) saturate(185%);
+}
+.toolbar.slim .selgroup select,.seg,.seg button.on,
+.navbtn:not(.primary),.ana-toggle-row .btn,.morefunc-btn,.tab:not(.on),
+.icon-btn,.fs-btn{
+  -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
+}
+/* 镜面反射：卡片与数据卡顶部一层斜向高光，像 iOS 玻璃的镜面反光 */
+.card,.srow{ position:relative; }
+.card::before,.srow::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(168deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 34%, rgba(255,255,255,0) 58%);
+}
+.card > *:not(.lesson-picker):not(.sel-picker),.srow > *{ position:relative; z-index:1; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) .card::before,:root:not([data-theme]) .srow::before{
+    background:linear-gradient(168deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 34%, rgba(255,255,255,0) 58%);
+  }
+}
+:root[data-theme="night"] .card::before,:root[data-theme="night"] .srow::before,
+:root[data-theme="nord"] .card::before,:root[data-theme="nord"] .srow::before,
+:root[data-theme="wabi"] .card::before,:root[data-theme="wabi"] .srow::before,
+:root[data-theme="inkblack"] .card::before,:root[data-theme="inkblack"] .srow::before{
+  background:linear-gradient(168deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 34%, rgba(255,255,255,0) 58%);
+}
+/* 主按钮玻璃高光渐变（下一句），辅助主钮半透明玻璃 */
+.navbtn.primary,.btn.primary:not(.ana-toggle-row .btn):not(.listen-row .btn){
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 78%, #ffffff),
+    var(--accent) 55%,
+    color-mix(in srgb, var(--accent) 88%, #000000)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.12),
+    0 10px 24px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+.ana-toggle-row .btn.primary,.card .listen-row .btn.primary{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 22%, transparent),
+    color-mix(in srgb, var(--accent) 11%, transparent)) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
+}
+/* 输入区实底清晰，边缘玻璃高光加强 */
+.slots{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.30),
+    0 12px 30px color-mix(in srgb, var(--ink) 9%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent) !important;
+}
+.slots:focus-within{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),
+    0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 12px 30px color-mix(in srgb, var(--ink) 9%, transparent) !important;
+}
+/* 底栏仍轻，但玻璃材质拉满：更透 + 强模糊饱和 + 高光边 */
+.dock{
+  -webkit-backdrop-filter:blur(24px) saturate(190%); backdrop-filter:blur(24px) saturate(190%);
+  border-color:rgba(255,255,255,.55) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.25),
+    0 8px 24px rgba(38,64,86,.10), 0 1px 4px rgba(38,64,86,.06) !important;
+}
+/* 按下缩放回弹（iOS 式弹性曲线） */
+.btn,.navbtn,.ana-toggle-row .btn,.dock-it,.icon-btn,.fs-btn,.seg button,.tab,.morefunc-btn{
+  transition-property:transform,box-shadow,background-color,color;
+  transition-duration:180ms; transition-timing-function:cubic-bezier(.34,1.45,.64,1);
+}
+.btn:not(:disabled):active,.navbtn:not(:disabled):active,.dock-it:not(:disabled):active,
+.icon-btn:active,.fs-btn:active,.seg button:not(:disabled):active{ transform:scale(.94); }
+@media (prefers-reduced-motion: reduce){
+  .btn,.navbtn,.ana-toggle-row .btn,.dock-it,.icon-btn,.fs-btn,.seg button,.tab,.morefunc-btn{ transition:none; }
+  .btn:active,.navbtn:active,.dock-it:active,.icon-btn:active,.fs-btn:active,.seg button:active{ transform:none; }
+}
+
+/* A) 字体阶梯与三档字重 */
+body{ font-variant-numeric:tabular-nums; }
+.brand-name{ font-size:19px; font-weight:800; }
+.brand-sub{ font-size:12px; font-weight:400; }
+.zh{ font-weight:800; }
+.navbtn,.navbtn.hintbtn{ font-size:16px; font-weight:600; }
+.navbtn.primary{ font-weight:800; }
+.ana-toggle-row .btn,.listen-row .btn,.morefunc-btn,
+.toolbar.slim .selgroup select,.seg button,.tab,.catchip{ font-size:14px; font-weight:600; }
+.dock-it{ font-size:12px; font-weight:600; }
+.dock-it.on{ font-weight:800; }
+.type-stage .meta .tag,.pmode-row .vlab,.fs-btn{ font-size:12px; font-weight:600; }
+.feedback,.word-status,.keys-help summary{ font-size:14px; font-weight:600; }
+.ep-mi,.set-nav button{ font-size:15px; font-weight:600; }
+.ep-sheet-title,.set-group .group-title{ font-weight:800; }
+.icon-btn .avatar-init{ font-weight:800; }
+
+/* B) 图标阶梯与统一线宽（渲染约 1.8px） */
+.srow .sic{ stroke-width:3.6; }
+.bic,.ana-toggle-row .bic{ width:16px; height:16px; stroke-width:2.7; }
+.fs-btn .fs-ic svg{ width:16px; height:16px; stroke-width:2.7; }
+.ep-mi svg,.set-nav button svg{ width:18px; height:18px; stroke-width:2.4; }
+.icon-btn svg{ width:20px; height:20px; stroke-width:2.16; }
+.dock-it svg{ width:20px; height:20px; stroke-width:2.16; }
+.spk-ic svg{ width:22px; height:22px; stroke-width:2.2; }
+
+@media (max-width:640px){
+  .brand-name{ font-size:17px; }
+  .brand-sub{ font-size:11px; }
+  .navbtn,.navbtn.hintbtn{ font-size:15px; }
+  .ana-toggle-row .btn{ font-size:12.5px; }
+  .toolbar.slim .selgroup select,.seg button{ font-size:13px; }
+  .spk-ic svg{ width:20px; height:20px; }
+  /* 输入区横向内边距与词距收一档，句号不被挤到下一行 */
+  .slots{ padding:16px 12px 13px; gap:14px 10px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .navbtn,.navbtn.hintbtn{ font-size:14px; }
+  .ana-toggle-row .btn{ font-size:12px; }
+  .spk-ic svg{ width:20px; height:20px; }
+  .dock-it svg{ width:19px; height:19px; }
+}
+</style>
+<style>
+/* ============================================================
+   更多功能位置修复 + 顶部压缩层（真机截图反馈，只加新层）：
+   病根：满屏 flex 里练习卡可被压扁（flex-shrink:1），卡内
+   按钮行溢出卡片底边，「更多功能」条按压扁后的卡高排位，
+   正好压在上一句/提示/下一句（或连听条）上面。
+   修法：练习卡与各区块一律不收缩——顺序恒为题目+输入区 →
+   上一句/提示/下一句 → 四按钮 → 连听条 → 更多功能（细横条）
+   → 底部导航；高度不够时 .wrap 内部滚动，绝不重叠。
+   同时顶部整体压缩：品牌栏变薄、数据两排压紧、三下拉与
+   练习模式行降高，顶部字号小一号（品牌名与中文题目不动），
+   栏间距收紧；省下的空间给输入区（弹性吸收、封顶抬高），
+   手机竖屏 390×844 带连听条也一屏排下不滚动。矮屏竖屏
+   （卡片内嵌、可用高度约 700）再紧一档；横屏同步收紧。
+   玻璃材质 / 配色 / 设置中心 / 登录 / 题库 / 打字行为不动。
+   ============================================================ */
+/* —— 不重叠根治：区块不收缩，输入区是唯一弹性区 —— */
+.wrap{ gap:clamp(7px,1.5dvh,13px);
+  padding-top:calc(clamp(8px,1.6dvh,16px) + env(safe-area-inset-top,0px)); }
+.wrap > *{ flex:none; }
+#panel-practice.show{ flex:1 0 auto; min-height:auto; }
+.card{ flex:1 0 auto; min-height:auto; gap:clamp(7px,1.4dvh,13px); }
+.card > .type-stage{ flex:1 1 auto; min-height:min-content; gap:clamp(5px,1dvh,10px); }
+.slots{ flex:1 1 auto; min-height:96px; max-height:clamp(160px,38dvh,420px); }
+/* 更多功能：收起时一条细横条，权重最低；展开面板在流内推开下方 */
+.morefunc-btn{ min-height:38px; font-size:13.5px; font-weight:600; }
+
+/* —— 顶部压缩（桌面/Pad 同步）：字小一号，标题不动 —— */
+.brandbar{ gap:10px; }
+.brand-logo{ width:40px; height:40px; border-radius:10px; }
+.brand-sub{ font-size:11px; }
+.brand-actions{ gap:8px; }
+.icon-btn{ width:40px; height:40px; }
+.icon-btn svg{ width:19px; height:19px; }
+.topbar{ gap:6px; }
+.srow{ padding:6px 8px; border-radius:16px; }
+.srow .stat{ gap:1px; padding:1px 4px; }
+.srow .shead{ font-size:9.5px; }
+.srow .sic{ width:11px; height:11px; }
+.srow .stat b,.srow .stat.progwrap b{ font-size:15px; }
+.srow .lvlcell .lvl{ font-size:14px; }
+.ring{ width:33px; height:33px; }
+.ring-in{ width:26px; height:26px; font-size:10px; }
+.toolbar.slim .selgroup select{ min-height:38px; font-size:13px; }
+.pmode-row{ gap:8px; }
+.pmode-row .vlab{ font-size:11px; }
+.seg.big{ padding:2px; }
+.seg.big button{ min-height:34px; padding:5px 16px; font-size:13px; }
+.fs-btn{ min-height:36px; font-size:11.5px; }
+
+/* —— 手机竖屏：顶部再紧，390×844 带连听条一屏排下 —— */
+@media (max-width:640px){
+  .wrap{ gap:9px; padding-top:calc(9px + env(safe-area-inset-top,0px)); }
+  .brandbar{ gap:9px; }
+  .brand-logo{ width:37px; height:37px; border-radius:9px; }
+  .brand-sub{ font-size:10px; }
+  .srow{ padding:5px 6px; border-radius:15px; }
+  .srow .shead{ font-size:9px; }
+  .srow .sic{ width:10px; height:10px; }
+  .srow .stat b,.srow .stat.progwrap b{ font-size:13.5px; }
+  .srow .lvlcell .lvl{ font-size:12.5px; }
+  .ring{ width:30px; height:30px; }
+  .ring-in{ width:24px; height:24px; font-size:9.5px; }
+  .toolbar.slim .selgroup select{ min-height:37px; font-size:12.5px; }
+  .seg.big button{ min-height:33px; padding:4px 12px; font-size:12.5px; }
+  .fs-btn{ min-height:35px; padding:0 10px; }
+  .card{ gap:9px; padding-top:12px; padding-bottom:10px; }
+  .card > .type-stage{ gap:6px; }
+  .slots{ min-height:84px; padding:13px 12px 11px; }
+  .morefunc-btn{ min-height:36px; font-size:13px; }
+}
+/* —— 矮屏竖屏（内嵌卡片可用高度约 700）：再紧一档仍一屏 —— */
+@media (orientation:portrait) and (max-height:790px){
+  .wrap{ gap:7px; padding-top:calc(7px + env(safe-area-inset-top,0px)); }
+  .brand-logo{ width:34px; height:34px; }
+  .topbar{ gap:5px; }
+  .srow{ padding:4px 6px; }
+  .ring{ width:28px; height:28px; }
+  .ring-in{ width:22px; height:22px; }
+  .toolbar.slim .selgroup select{ min-height:35px; }
+  .seg.big button{ min-height:31px; }
+  .fs-btn{ min-height:33px; }
+  .card{ gap:7px; padding-top:10px; padding-bottom:8px; }
+  .card > .type-stage{ gap:5px; }
+  .slots{ min-height:70px; padding:10px 12px 9px; }
+  .navbtn,.navbtn.hintbtn{ min-height:44px; }
+  .ana-toggle-row .btn{ min-height:38px; }
+  .listen-row .btn{ min-height:36px; }
+  .morefunc-btn{ min-height:33px; }
+}
+/* —— 矮横屏：同步收紧，不重叠（放不下整页内滚） —— */
+@media (orientation:landscape) and (max-height:540px){
+  .wrap{ gap:7px; padding-top:calc(6px + env(safe-area-inset-top,0px)); }
+  .brand-logo{ width:34px; height:34px; }
+  .brand-sub{ display:none; }
+  .icon-btn{ width:40px; height:40px; }
+  .srow{ padding:4px 6px; }
+  .ring{ width:28px; height:28px; }
+  .ring-in{ width:22px; height:22px; }
+  .toolbar.slim .selgroup select{ min-height:34px; font-size:12.5px; }
+  .seg.big button{ min-height:30px; font-size:12.5px; }
+  .fs-btn{ min-height:32px; }
+  .card{ gap:7px; }
+  .slots{ min-height:60px; }
+  .morefunc-btn{ min-height:33px; }
+}
+</style>
+<style>
+/* ============================================================
+   数据区数字弱化层（真机截图反馈，只加新层）：
+   两排加粗数字喧宾夺主——字重 800→600、字号收一档、
+   颜色去饱和变柔（墨色掺次级灰、主色掺灰绿），数据区
+   退到辅助层，视觉中心回到中文题目与输入区；标签原样
+   保持弱，行高用 line-height 补回，布局高度/玻璃不动。
+   ============================================================ */
+.srow .stat b,.srow .stat.progwrap b{
+  font-size:13.5px; font-weight:600; line-height:1.28; letter-spacing:0;
+  color:color-mix(in srgb, var(--ink) 66%, var(--ink2));
+}
+.srow .stat.progwrap b{ color:color-mix(in srgb, var(--accent) 60%, var(--ink2)); }
+.srow .lvlcell .lvl{
+  font-size:13px; font-weight:600; line-height:1.32; letter-spacing:0;
+  color:color-mix(in srgb, var(--accent) 60%, var(--ink2));
+}
+.ring-in{
+  font-size:9.5px; font-weight:600;
+  color:color-mix(in srgb, var(--ink) 66%, var(--ink2));
+}
+@media (max-width:640px){
+  .srow .stat b,.srow .stat.progwrap b{ font-size:12.5px; line-height:1.24; }
+  .srow .lvlcell .lvl{ font-size:12px; line-height:1.2; }
+  .ring-in{ font-size:9px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .srow .stat b,.srow .stat.progwrap b{ font-size:12px; line-height:1.24; }
+  .srow .lvlcell .lvl{ font-size:11.5px; line-height:1.2; }
+  .ring-in{ font-size:8.5px; }
+}
+</style>
+<style>
+/* ============================================================
+   液态玻璃加强 + 色彩推敲层（只加新层，不动布局/功能）：
+   玻璃向 iOS 26 Liquid Glass 靠：透镜亮边（顶部高光带 +
+   底部微反射 + 左右侧光 + 内圈细环）、镜面反射带、背景
+   折射饱和再提、阴影更柔更扩散像悬浮；厚度分四级——
+   浮层选单/登录/设置最透最亮，底部导航次之，控件胶囊
+   再次，内容卡最稳。按下缩放 + 提亮回弹，选中胶囊玻璃
+   高光滑动感，齿轮/头像/全屏小圆钮玻璃圆钮带高光。
+   输入区保持实底可读，边缘玻璃高光加强、与练习卡融合。
+   色彩：默认档（跟随系统）主色收敛到标志蓝，绿色只作
+   正确 / 听语音 / 每百对率环的功能色并降饱和，紫色作背景
+   辅助光晕；12 档配色各保留本档主色，光晕只用本档色系、
+   玻璃高光跟随档位明暗，深色档玻璃变深带白环高光。
+   数据区弱化、顶部压缩、更多功能顺序、设置/登录/题库/
+   打字/满屏/键盘紧凑全部不动。
+   ============================================================ */
+
+/* ---------- 默认档色彩系统：标志蓝为主，绿为功能色 ---------- */
+@media (prefers-color-scheme: light){
+  :root:not([data-theme]){
+    --bg:#e9f2fa; --card:#ffffff; --ink:#13273c; --ink2:#5a7186; --line:#d2e0ec;
+    --accent:#0a6cd4; --accent-ink:#ffffff;
+    --good:#1c8a5c; --bad:#b07d2b; --fix:#b07d2b; --warn:#b07d2b; --err:#cf4444;
+    --chip:#e2edf7; --slot:#a9c4de; --stage:#eef5fb;
+    --c-subj:#3a6ea5; --c-verb:#2a8a5f; --c-obj:#a07f42; --c-adv:#7a6fc0; --c-attr:#1f8a9e; --c-other:#7d8a96;
+    --w1:#2f6fb4; --w2:#2a9d6e; --w3:#1f8a9e; --w4:#7a6fc0;
+  }
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --bg:#0c1622; --card:#16222f; --ink:#e8f0f8; --ink2:#9db2c6; --line:#26384c;
+    --accent:#5ea9f5; --accent-ink:#0a1a2c;
+    --good:#4cc38a; --bad:#d3af6d; --fix:#d3af6d; --warn:#d3af6d; --err:#e08d86;
+    --chip:#1c2c3e; --slot:#3d5a78; --stage:#12202f;
+    --c-subj:#8ab4d6; --c-verb:#7fc9a3; --c-obj:#c9ab74; --c-adv:#b3a6e0; --c-attr:#7fc4be; --c-other:#a6b2bc;
+    --w1:#6db3f2; --w2:#4cc38a; --w3:#4fc4d4; --w4:#a99ae0;
+  }
+}
+
+/* ---------- 玻璃材质变量：透镜亮边 + 镜面带 + 悬浮柔影 ---------- */
+:root{
+  --glass-sheen:.50;        /* 镜面带强度（浅色） */
+  --glass-sheen-soft:.26;
+  --glass-bg:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 58%, transparent),
+    color-mix(in srgb, var(--card) 29%, transparent) 52%,
+    color-mix(in srgb, var(--card) 45%, transparent));
+  --glass-bg-strong:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 72%, transparent),
+    color-mix(in srgb, var(--card) 45%, transparent) 52%,
+    color-mix(in srgb, var(--card) 60%, transparent));
+  --glass-border:rgba(255,255,255,.88);
+  /* 透镜边缘：顶亮线 + 顶部内辉光 + 底部微反射 + 左右侧光 + 内圈细环 */
+  --glass-inset:inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 16px 30px -16px rgba(255,255,255,.90),
+    inset 0 -14px 26px -16px rgba(255,255,255,.60),
+    inset 1px 0 0 rgba(255,255,255,.55),
+    inset -1px 0 0 rgba(255,255,255,.40),
+    inset 0 0 0 1px rgba(255,255,255,.16);
+  --glass-shadow:0 20px 48px color-mix(in srgb, var(--ink) 15%, transparent),
+    0 3px 10px color-mix(in srgb, var(--ink) 8%, transparent);
+  --glass-shadow-sm:0 10px 26px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 1px 6px color-mix(in srgb, var(--ink) 7%, transparent);
+  /* 浮层：比卡片更实一点保可读，玻璃感靠强模糊饱和 + 亮边 + 镜面带 */
+  --menu-bg:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 94%, transparent),
+    color-mix(in srgb, var(--card) 89%, transparent) 52%,
+    color-mix(in srgb, var(--card) 92%, transparent));
+  --menu-shadow:var(--glass-inset),
+    0 26px 60px color-mix(in srgb, var(--ink) 22%, transparent),
+    0 4px 14px color-mix(in srgb, var(--ink) 10%, transparent);
+  /* 打字台/连听字幕底：跟随各档卡色 + 主色微染，不再固定浅绿 */
+  --ref-stage:linear-gradient(180deg,
+    color-mix(in srgb, var(--card) 94%, var(--accent)),
+    color-mix(in srgb, var(--card) 86%, var(--accent)));
+  --ref-divider:color-mix(in srgb, var(--ink) 9%, transparent);
+}
+/* 深色（跟随系统深色 + 四档深色配色）：玻璃变深，白环高光 */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --glass-sheen:.17; --glass-sheen-soft:.08;
+    --glass-border:rgba(255,255,255,.40);
+    --glass-inset:inset 0 1px 0 rgba(255,255,255,.68),
+      inset 0 16px 30px -16px rgba(255,255,255,.30),
+      inset 0 -14px 26px -16px rgba(255,255,255,.18),
+      inset 1px 0 0 rgba(255,255,255,.30),
+      inset -1px 0 0 rgba(255,255,255,.20),
+      inset 0 0 0 1px rgba(255,255,255,.08);
+    --glass-shadow:0 22px 52px rgba(0,0,0,.50), 0 3px 12px rgba(0,0,0,.38);
+    --glass-shadow-sm:0 12px 30px rgba(0,0,0,.44), 0 1px 8px rgba(0,0,0,.34);
+    --menu-shadow:var(--glass-inset), 0 28px 64px rgba(0,0,0,.58), 0 4px 16px rgba(0,0,0,.42);
+  }
+}
+:root[data-theme="night"], :root[data-theme="nord"],
+:root[data-theme="wabi"], :root[data-theme="inkblack"]{
+  --glass-sheen:.17; --glass-sheen-soft:.08;
+  --glass-border:rgba(255,255,255,.40);
+  --glass-inset:inset 0 1px 0 rgba(255,255,255,.68),
+    inset 0 16px 30px -16px rgba(255,255,255,.30),
+    inset 0 -14px 26px -16px rgba(255,255,255,.18),
+    inset 1px 0 0 rgba(255,255,255,.30),
+    inset -1px 0 0 rgba(255,255,255,.20),
+    inset 0 0 0 1px rgba(255,255,255,.08);
+  --glass-shadow:0 22px 52px rgba(0,0,0,.50), 0 3px 12px rgba(0,0,0,.38);
+  --glass-shadow-sm:0 12px 30px rgba(0,0,0,.44), 0 1px 8px rgba(0,0,0,.34);
+  --menu-shadow:var(--glass-inset), 0 28px 64px rgba(0,0,0,.58), 0 4px 16px rgba(0,0,0,.42);
+}
+
+/* ---------- 背景光晕：给玻璃折射的底色 ---------- */
+/* 默认档浅色：天蓝主光晕 + 淡紫辅助 + 一抹青，饱和克制但透得出色 */
+@media (prefers-color-scheme: light){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(920px 580px at 6% -8%, rgba(84,163,245,.46), transparent 62%),
+      radial-gradient(760px 560px at 104% 34%, rgba(92,198,232,.24), transparent 62%),
+      radial-gradient(860px 600px at 96% 110%, rgba(155,135,245,.32), transparent 62%),
+      linear-gradient(168deg,#e4f0fc 0%,#f6faff 52%,#eceefb 100%);
+    background-attachment:fixed;
+  }
+}
+/* 默认档深色：深海军蓝底 + 蓝/紫微光 */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(860px 540px at 6% -8%, rgba(46,110,200,.34), transparent 62%),
+      radial-gradient(800px 560px at 98% 110%, rgba(110,95,220,.24), transparent 62%),
+      linear-gradient(168deg,#0e1a29 0%,#0c1622 56%,#0d1424 100%);
+    background-attachment:fixed;
+  }
+}
+/* 命名配色档：光晕只用本档主色系（主光 + 对角辅光 + 中心微光） */
+:root[data-theme] body{
+  background:
+    radial-gradient(920px 580px at 6% -8%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 62%),
+    radial-gradient(720px 520px at 104% 36%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
+    radial-gradient(860px 600px at 96% 110%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%),
+    linear-gradient(168deg, color-mix(in srgb, var(--bg) 58%, #ffffff) 0%,
+      color-mix(in srgb, var(--bg) 86%, #ffffff) 54%, var(--bg) 100%);
+  background-attachment:fixed;
+}
+:root[data-theme="night"] body, :root[data-theme="nord"] body,
+:root[data-theme="wabi"] body, :root[data-theme="inkblack"] body{
+  background:
+    radial-gradient(860px 540px at 6% -8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    radial-gradient(800px 560px at 98% 110%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(168deg, color-mix(in srgb, var(--bg) 90%, #ffffff) 0%,
+      var(--bg) 58%, color-mix(in srgb, var(--bg) 88%, #000000) 100%);
+  background-attachment:fixed;
+}
+
+/* ---------- 玻璃厚度分级 ---------- */
+/* 内容卡（最稳）：数据卡 / 练习卡 / 子页面板 */
+.srow,.card,.panel:not(#panel-practice).show{
+  background:var(--glass-bg) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(195%) brightness(1.03);
+  backdrop-filter:blur(26px) saturate(195%) brightness(1.03);
+  border-color:var(--glass-border) !important;
+  box-shadow:var(--glass-inset), var(--glass-shadow) !important;
+}
+/* 控件胶囊：三下拉 / 模式轨 / 次按钮 / 四按钮 / 更多功能 / 小圆钮 */
+.toolbar.slim .selgroup select,.seg,
+.navbtn:not(.primary),.ana-toggle-row .btn:not(.primary),.morefunc-btn,.tab:not(.on),
+.icon-btn:not(.logged),.fs-btn,.listen-row .btn:not(.primary){
+  background:var(--glass-bg) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(190%) brightness(1.04);
+  backdrop-filter:blur(20px) saturate(190%) brightness(1.04);
+  border-color:var(--glass-border) !important;
+  box-shadow:var(--glass-inset), var(--glass-shadow-sm) !important;
+}
+/* 第一颗下拉（分类）：主色微染玻璃 + 主色字，与品牌主色呼应 */
+.toolbar.slim .selgroup:first-child select{
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 17%, transparent),
+    color-mix(in srgb, var(--accent) 9%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--accent) 34%, transparent) !important;
+  color:var(--accent);
+}
+/* 浮层（最透最亮）：齿轮菜单 / 设置中心 / 登录 / 下拉选单 / 邮箱推荐 */
+.ep-menu,.ep-sheet,.lp-panel,.listen-menu,.wordpop,.email-suggest,
+.morefunc-panel,.settings-panel,.song-bar{
+  background:
+    linear-gradient(168deg, rgba(255,255,255,var(--glass-sheen-soft)), rgba(255,255,255,0) 42%),
+    var(--menu-bg) !important;
+  -webkit-backdrop-filter:blur(30px) saturate(200%) brightness(1.05);
+  backdrop-filter:blur(30px) saturate(200%) brightness(1.05);
+  border-color:var(--glass-border) !important;
+  box-shadow:var(--menu-shadow) !important;
+}
+/* 底部导航：更透、强折射、亮边，仍是辅助层 */
+.dock{
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 46%, transparent),
+    color-mix(in srgb, var(--card) 26%, transparent) 55%,
+    color-mix(in srgb, var(--card) 38%, transparent)) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(205%) brightness(1.05);
+  backdrop-filter:blur(28px) saturate(205%) brightness(1.05);
+  border-color:var(--glass-border) !important;
+  box-shadow:var(--glass-inset),
+    0 16px 42px color-mix(in srgb, var(--ink) 16%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ink) 8%, transparent) !important;
+}
+
+/* ---------- 镜面反射带 ---------- */
+.card::before,.srow::before{
+  background:
+    linear-gradient(168deg, rgba(255,255,255,var(--glass-sheen)) 0%,
+      rgba(255,255,255,calc(var(--glass-sheen) * .32)) 32%,
+      rgba(255,255,255,0) 56%),
+    radial-gradient(120% 60% at 18% -10%, rgba(255,255,255,calc(var(--glass-sheen) * .7)), rgba(255,255,255,0) 60%);
+}
+/* 卡片底部微反射：下缘一层淡淡的回光，透镜感 */
+.card::after,.srow::after{
+  content:""; position:absolute; inset:auto 0 0 0; height:42%;
+  border-radius:inherit; pointer-events:none;
+  background:linear-gradient(0deg, rgba(255,255,255,calc(var(--glass-sheen) * .30)), rgba(255,255,255,0) 78%);
+}
+/* 按钮/胶囊顶部镜面带 */
+.navbtn,.ana-toggle-row .btn,.morefunc-btn,.listen-row .btn{ position:relative; overflow:hidden; }
+.navbtn::before,.ana-toggle-row .btn::before,.morefunc-btn::before,.listen-row .btn::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,calc(var(--glass-sheen) * .55)), rgba(255,255,255,0) 52%);
+}
+/* 小圆钮（齿轮/头像/全屏）：左上高光点，像玻璃珠 */
+.icon-btn:not(.logged),.fs-btn{
+  background:
+    radial-gradient(120% 120% at 28% 18%, rgba(255,255,255,calc(var(--glass-sheen) * .9)), rgba(255,255,255,0) 55%),
+    var(--glass-bg) !important;
+}
+.brand-logo{
+  box-shadow:0 8px 20px rgba(0,99,214,.30), inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -6px 12px -6px rgba(0,40,110,.35);
+}
+
+/* ---------- 主按钮与功能绿 ---------- */
+/* 下一句：品牌主色玻璃渐变，顶部镜面、底部压暗，不刺眼 */
+.navbtn.primary,.btn.primary:not(.ana-toggle-row .btn):not(.listen-row .btn),
+.login-main,.confirm-btns .btn.primary{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 76%, #ffffff),
+    var(--accent) 52%,
+    color-mix(in srgb, var(--accent) 88%, #000000)) !important;
+  border-color:color-mix(in srgb, var(--accent) 55%, #ffffff) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 14px 24px -14px rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(0,0,0,.14),
+    0 14px 32px color-mix(in srgb, var(--accent) 34%, transparent),
+    0 2px 8px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+/* 听语音：功能绿微染玻璃，与主色蓝协调（绿只留给听/对） */
+.ana-toggle-row .btn.primary{
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--good) 20%, transparent),
+    color-mix(in srgb, var(--good) 11%, transparent)) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(190%) brightness(1.04);
+  backdrop-filter:blur(20px) saturate(190%) brightness(1.04);
+  border-color:color-mix(in srgb, var(--good) 34%, transparent) !important;
+  box-shadow:var(--glass-inset), var(--glass-shadow-sm) !important;
+  color:var(--good) !important;
+}
+/* 听当前课：主色微染玻璃 */
+.card .listen-row .btn.primary{
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 24%, transparent),
+    color-mix(in srgb, var(--accent) 13%, transparent)) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(190%) brightness(1.04);
+  backdrop-filter:blur(20px) saturate(190%) brightness(1.04);
+  border-color:color-mix(in srgb, var(--accent) 32%, transparent) !important;
+  box-shadow:var(--glass-inset), var(--glass-shadow-sm) !important;
+  color:var(--accent) !important;
+}
+
+/* ---------- 选中态：玻璃滑块感 ---------- */
+.seg button{ transition:background .28s cubic-bezier(.34,1.3,.64,1), color .2s ease, box-shadow .28s ease, transform .18s cubic-bezier(.34,1.45,.64,1); }
+.seg button.on{
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--card) 96%, transparent),
+    color-mix(in srgb, var(--card) 82%, transparent)) !important;
+  color:var(--accent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.35),
+    0 5px 16px color-mix(in srgb, var(--ink) 16%, transparent),
+    0 1px 4px color-mix(in srgb, var(--ink) 10%, transparent) !important;
+}
+.dock-it{ color:color-mix(in srgb, var(--ink2) 92%, transparent); }
+.dock-it.on{ color:var(--accent); }
+.dock-it.on::after{ background:var(--accent); box-shadow:0 1px 5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.spk-ic{ color:var(--accent); }
+/* 每百对率环：品牌主色（数据展示归主色，绿只留打对瞬间） */
+.ring{ background:conic-gradient(var(--accent) 0deg, color-mix(in srgb, var(--ink) 10%, transparent) 0deg); }
+.ring-in{ background:color-mix(in srgb, var(--card) 92%, transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
+
+/* ---------- 输入区：实底可读，边缘玻璃高光与练习卡融合 ---------- */
+.slots{
+  background:
+    linear-gradient(168deg, rgba(255,255,255,var(--glass-sheen-soft)), rgba(255,255,255,0) 46%),
+    var(--stage) !important;
+  border:1.5px solid color-mix(in srgb, var(--accent) 32%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 18px 30px -20px rgba(255,255,255,.85),
+    inset 0 -14px 26px -18px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 14px 34px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent) !important;
+}
+.slots:focus-within{
+  border-color:color-mix(in srgb, var(--accent) 60%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 18px 30px -20px rgba(255,255,255,.85),
+    0 0 0 5px color-mix(in srgb, var(--accent) 15%, transparent),
+    0 14px 34px color-mix(in srgb, var(--ink) 10%, transparent) !important;
+}
+.slot{ border-bottom-color:color-mix(in srgb, var(--accent) 34%, transparent); }
+.slot.cur{ border-bottom-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* ---------- 文字色阶与图标色收敛 ---------- */
+.zh,.brand-name{ color:var(--ink); }
+.brand-sub,.type-stage .meta .tag{ color:var(--ink2); }
+.srow .shead{ color:var(--ink2); opacity:.82; }
+/* 数据区小图标：彩虹色降饱和、掺次级灰，与蓝主色成一家 */
+.c-green{ color:color-mix(in srgb, #2a9d6e 62%, var(--ink2)); }
+.c-blue{ color:color-mix(in srgb, #3a7fc4 68%, var(--ink2)); }
+.c-orange{ color:color-mix(in srgb, #d98a3d 58%, var(--ink2)); }
+.c-purple{ color:color-mix(in srgb, #8a7fd0 60%, var(--ink2)); }
+.c-teal{ color:color-mix(in srgb, #1f9e94 60%, var(--ink2)); }
+.c-slate{ color:var(--ink2); }
+.c-pink{ color:color-mix(in srgb, #d06a82 56%, var(--ink2)); }
+.c-coral{ color:color-mix(in srgb, #d05a52 58%, var(--ink2)); }
+.c-gold{ color:color-mix(in srgb, #d9a03d 62%, var(--ink2)); }
+
+/* ---------- 按下质感：缩放 + 提亮回弹 ---------- */
+.btn,.navbtn,.ana-toggle-row .btn,.dock-it,.icon-btn,.fs-btn,.tab,.morefunc-btn,.login-main,.social-ic{
+  transition-property:transform,box-shadow,background-color,color,filter;
+  transition-duration:190ms; transition-timing-function:cubic-bezier(.34,1.45,.64,1);
+}
+.btn:not(:disabled):active,.navbtn:not(:disabled):active,.dock-it:not(:disabled):active,
+.icon-btn:active,.fs-btn:active,.morefunc-btn:active,.login-main:active{
+  transform:scale(.955); filter:brightness(1.06) saturate(1.06);
+}
+@media (prefers-reduced-motion: reduce){
+  .btn,.navbtn,.ana-toggle-row .btn,.dock-it,.icon-btn,.fs-btn,.tab,.morefunc-btn,.seg button{ transition:none; }
+  .btn:active,.navbtn:active,.dock-it:active,.icon-btn:active,.fs-btn:active,.morefunc-btn:active{ transform:none; filter:none; }
+}
+/* 系统要求降低透明度时：玻璃转实底，保证可读（苹果式无障碍） */
+@media (prefers-reduced-transparency: reduce){
+  .srow,.card,.panel:not(#panel-practice).show,.dock,.ep-menu,.ep-sheet,
+  .lp-panel,.listen-menu,.wordpop,.email-suggest,.morefunc-panel,.settings-panel,.song-bar,
+  .toolbar.slim .selgroup select,.seg,.navbtn:not(.primary),
+  .ana-toggle-row .btn,.morefunc-btn,.icon-btn:not(.logged),.fs-btn{
+    background:var(--card) !important;
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  }
+  .card::before,.srow::before,.card::after,.srow::after{ content:none; }
+}
+</style>
+
+<style>
+/* ============================================================
+   大厂色彩层（用户同意再推一档，只加新层，不动布局/功能）：
+   一个品牌色打天下——标志蓝是唯一品牌色（下一句 / 选中态 /
+   底栏选中 / 第一下拉 / 链接强调全蓝），其余全是中性灰阶，
+   层级靠明度不靠色相。绿色只留功能瞬间：打对字母/整词、
+   正确反馈、每百对率环；听语音去掉绿底改玻璃中性（图标蓝），
+   收藏选中星标变蓝，音源标识真人=蓝 / 合成=灰，琥珀提示
+   （分析说明 / 弱项标签 / 成就边框）收成灰或蓝。紫色只留
+   背景极淡一层光晕，不进控件；青色光晕去掉。数据区小图标
+   彩虹色全改单色灰，数字统一深灰。卡片玻璃填充更实、底色
+   更干净、对比度更稳，透镜亮边 / 高光带 / 镜面反射 / 悬浮
+   阴影原样保留（苹果感不削），背景光晕浓度略降。12 档配色
+   同步：每档一个主色 + 中性灰，功能绿只在打对出现，深色
+   档同理；句子分析成分色是功能编码，掺灰降饱和保留区分。
+   登录第三方品牌图标（微信绿 / QQ 蓝 / Apple 黑）是对方
+   品牌标识，按大厂惯例保留原色小面积呈现。
+   ============================================================ */
+
+/* ---------- 默认档：中性灰阶（蓝只剩品牌色本身） ---------- */
+@media (prefers-color-scheme: light){
+  :root:not([data-theme]){
+    --bg:#e9f0f6; --ink:#1b2530; --ink2:#5f6b78; --line:#d9e1ea;
+    --chip:#e9eef3; --slot:#b3c0cd; --stage:#f1f5f9;
+  }
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --bg:#0c141d; --ink:#e9eef4; --ink2:#9aa7b5; --line:#27333f;
+    --chip:#1b2733; --slot:#3c4d5f; --stage:#111c28;
+  }
+}
+a{ color:var(--accent); }
+
+/* ---------- 玻璃更实：填充不透明度提高，折射饱和略收 ---------- */
+:root{
+  --glass-bg:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 80%, transparent),
+    color-mix(in srgb, var(--card) 64%, transparent) 52%,
+    color-mix(in srgb, var(--card) 72%, transparent));
+  --glass-bg-strong:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 88%, transparent),
+    color-mix(in srgb, var(--card) 76%, transparent) 52%,
+    color-mix(in srgb, var(--card) 82%, transparent));
+  --menu-bg:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 96%, transparent),
+    color-mix(in srgb, var(--card) 93%, transparent) 52%,
+    color-mix(in srgb, var(--card) 95%, transparent));
+}
+.srow,.card,.panel:not(#panel-practice).show{
+  -webkit-backdrop-filter:blur(26px) saturate(172%) brightness(1.03);
+  backdrop-filter:blur(26px) saturate(172%) brightness(1.03);
+}
+.toolbar.slim .selgroup select,.seg,
+.navbtn:not(.primary),.ana-toggle-row .btn:not(.primary),.morefunc-btn,.tab:not(.on),
+.icon-btn:not(.logged),.fs-btn,.listen-row .btn:not(.primary){
+  -webkit-backdrop-filter:blur(20px) saturate(168%) brightness(1.04);
+  backdrop-filter:blur(20px) saturate(168%) brightness(1.04);
+}
+.ep-menu,.ep-sheet,.lp-panel,.listen-menu,.wordpop,.email-suggest,
+.morefunc-panel,.settings-panel,.song-bar{
+  -webkit-backdrop-filter:blur(30px) saturate(178%) brightness(1.05);
+  backdrop-filter:blur(30px) saturate(178%) brightness(1.05);
+}
+.dock{
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 66%, transparent),
+    color-mix(in srgb, var(--card) 50%, transparent) 55%,
+    color-mix(in srgb, var(--card) 58%, transparent)) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(182%) brightness(1.05);
+  backdrop-filter:blur(28px) saturate(182%) brightness(1.05);
+}
+
+/* ---------- 背景光晕降浓度：蓝主光 + 紫极淡一层 ---------- */
+@media (prefers-color-scheme: light){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(920px 580px at 6% -8%, rgba(84,163,245,.30), transparent 62%),
+      radial-gradient(760px 560px at 104% 34%, rgba(120,180,240,.13), transparent 62%),
+      radial-gradient(860px 600px at 96% 110%, rgba(155,135,245,.14), transparent 62%),
+      linear-gradient(168deg,#e8f1f9 0%,#f7fafc 52%,#eef0f7 100%);
+    background-attachment:fixed;
+  }
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(860px 540px at 6% -8%, rgba(46,110,200,.24), transparent 62%),
+      radial-gradient(800px 560px at 98% 110%, rgba(110,95,220,.11), transparent 62%),
+      linear-gradient(168deg,#0e1a29 0%,#0c141d 56%,#0d1322 100%);
+    background-attachment:fixed;
+  }
+}
+/* 12 档配色：光晕只用本档主色系，浓度同步降一档 */
+:root[data-theme] body{
+  background:
+    radial-gradient(920px 580px at 6% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    radial-gradient(720px 520px at 104% 36%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 62%),
+    radial-gradient(860px 600px at 96% 110%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
+    linear-gradient(168deg, color-mix(in srgb, var(--bg) 58%, #ffffff) 0%,
+      color-mix(in srgb, var(--bg) 86%, #ffffff) 54%, var(--bg) 100%);
+  background-attachment:fixed;
+}
+:root[data-theme="night"] body, :root[data-theme="nord"] body,
+:root[data-theme="wabi"] body, :root[data-theme="inkblack"] body{
+  background:
+    radial-gradient(860px 540px at 6% -8%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
+    radial-gradient(800px 560px at 98% 110%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
+    linear-gradient(168deg, color-mix(in srgb, var(--bg) 90%, #ffffff) 0%,
+      var(--bg) 58%, color-mix(in srgb, var(--bg) 88%, #000000) 100%);
+  background-attachment:fixed;
+}
+
+/* ---------- 数据区：图标单色灰，标签灰、数字深灰 ---------- */
+.c-green,.c-blue,.c-orange,.c-purple,.c-teal,.c-slate,.c-pink,.c-coral,.c-gold{
+  color:color-mix(in srgb, var(--ink2) 92%, transparent);
+}
+.srow .stat.progwrap b,.srow .lvlcell .lvl{
+  color:color-mix(in srgb, var(--ink) 66%, var(--ink2));
+}
+
+/* ---------- 菜单/设置图标：灰打底，选中才蓝 ---------- */
+.ep-mi svg,.set-nav button svg{ color:var(--ink2); }
+.ep-mi.danger svg{ color:#d64545; }
+.set-nav button.on svg{ color:var(--accent); }
+/* 齿轮菜单底部：未登录「登录」是品牌蓝，登录后「退出登录」才红 */
+#gearAuthItem:not(.danger){ color:var(--accent); }
+#gearAuthItem:not(.danger) svg{ color:var(--accent); }
+
+/* ---------- 绿只留打对瞬间 ---------- */
+/* 听语音：玻璃中性与同排一致，喇叭图标蓝 */
+.ana-toggle-row .btn.primary{
+  background:var(--glass-bg) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(168%) brightness(1.04);
+  backdrop-filter:blur(20px) saturate(168%) brightness(1.04);
+  border-color:var(--glass-border) !important;
+  box-shadow:var(--glass-inset), var(--glass-shadow-sm) !important;
+  color:var(--ink) !important;
+}
+.ana-toggle-row .btn.primary .bic{ color:var(--accent); }
+/* 收藏选中：星标与文字变蓝 + 主色微染底 */
+#btnFav.faved{
+  color:var(--accent) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    color-mix(in srgb, var(--accent) 9%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--accent) 36%, transparent) !important;
+}
+/* 音源标识：真人录音=品牌蓝，合成音=中性灰，区分不靠绿/橙 */
+.voice-badge.real{ border-color:color-mix(in srgb, var(--accent) 55%, transparent);
+  color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
+.voice-badge.real .vdot{ background:var(--accent); }
+.voice-badge.synth{ border-color:var(--line); color:var(--ink2); background:var(--chip); }
+.voice-badge.synth .vdot{ background:var(--ink2); }
+/* 琥珀提示收成灰/蓝：分析说明、弱项标签、成就边框 */
+.ana-note{ color:var(--ink2); background:var(--chip);
+  border-color:color-mix(in srgb, var(--ink) 12%, transparent); }
+.weak-tag{ background:var(--chip); color:color-mix(in srgb, var(--ink) 72%, var(--ink2)); }
+.badge.got{ border-color:color-mix(in srgb, var(--accent) 55%, transparent); }
+/* 句子分析成分色：功能编码保留，掺灰降饱和 */
+.r-subj{ background:color-mix(in srgb, var(--c-subj) 58%, var(--ink2)); }
+.r-verb{ background:color-mix(in srgb, var(--c-verb) 58%, var(--ink2)); }
+.r-obj{ background:color-mix(in srgb, var(--c-obj) 58%, var(--ink2)); }
+.r-adv{ background:color-mix(in srgb, var(--c-adv) 58%, var(--ink2)); }
+.r-attr{ background:color-mix(in srgb, var(--c-attr) 58%, var(--ink2)); }
+.r-other{ background:color-mix(in srgb, var(--c-other) 58%, var(--ink2)); }
+</style>
+<style>
+/* ============================================================
+   细节打磨层（评审三处，只加新层，布局/功能不动）：
+   1) 标点贴词：句末 .!? 与句中 ,;: 并入词槽单元（.has-punct
+      横排），紧贴横线右端 2px，换行不孤悬；带标点词槽收窄
+      1ch、左右内边距收至 2px，标点基线与字母对齐。
+   2) 连听条降权重：上一课/听当前课/下一课更薄（36px）、
+      更透（玻璃填充减半）、字小一号（13px）、中性灰蓝，
+      明确弱于下一句主按钮与四按钮；长按选课/连听菜单不变。
+   3) 阴影轻减：玻璃外影浓度降约四成、扩散加大更柔，边框
+      白环略淡；透镜亮边/高光带/镜面反射（--glass-inset 与
+      ::before/::after）原样保留，苹果感不削。
+   ============================================================ */
+
+/* ---------- 1) 标点贴紧词槽 ---------- */
+.wslot.has-punct{ flex-direction:row; align-items:flex-end; gap:2px; }
+.wslot.has-punct .slot,.wslot.has-punct .slot-mirror{ padding-left:2px; padding-right:2px; }
+.punct{ align-self:flex-end; line-height:1.2; padding-bottom:6px;
+  color:color-mix(in srgb, var(--ink) 88%, var(--ink2)); }
+@media (max-width:640px){ .punct{ padding-bottom:4px; } }
+
+/* ---------- 2) 连听条降权重 ---------- */
+.listen-bar{ margin-top:10px; }
+.listen-row{ gap:6px; }
+.card .listen-row .btn{
+  min-height:36px; font-size:13px; font-weight:600; border-radius:12px; padding:2px 6px;
+  color:var(--ink2) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 50%, transparent),
+    color-mix(in srgb, var(--card) 32%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--ink) 8%, transparent) !important;
+  box-shadow:var(--glass-inset),
+    0 5px 16px color-mix(in srgb, var(--ink) 5%, transparent) !important;
+}
+.card .listen-row .btn.primary{
+  color:color-mix(in srgb, var(--accent) 68%, var(--ink2)) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 11%, transparent),
+    color-mix(in srgb, var(--accent) 6%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--accent) 20%, transparent) !important;
+}
+.listen-row .btn::before{ opacity:.5; }
+.listen-row .listen-nav.pressing{
+  background:color-mix(in srgb, var(--accent) 14%, transparent) !important;
+  border-color:color-mix(in srgb, var(--accent) 38%, transparent) !important;
+}
+@media (max-width:640px){
+  .card .listen-row .btn{ min-height:34px; font-size:12.5px; }
+}
+@media (orientation:portrait) and (max-height:790px){
+  .card .listen-row .btn{ min-height:33px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .listen-bar{ margin-top:6px; }
+  .card .listen-row .btn{ min-height:32px; font-size:12px; }
+}
+
+/* ---------- 3) 阴影轻减（亮边/高光保留） ---------- */
+:root{
+  --glass-border:rgba(255,255,255,.72);
+  --glass-shadow:0 18px 44px color-mix(in srgb, var(--ink) 9%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ink) 5%, transparent);
+  --glass-shadow-sm:0 8px 22px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 1px 5px color-mix(in srgb, var(--ink) 4%, transparent);
+  --menu-shadow:var(--glass-inset),
+    0 22px 52px color-mix(in srgb, var(--ink) 15%, transparent),
+    0 3px 12px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --glass-border:rgba(255,255,255,.32);
+    --glass-shadow:0 20px 48px rgba(0,0,0,.38), 0 3px 10px rgba(0,0,0,.28);
+    --glass-shadow-sm:0 10px 26px rgba(0,0,0,.32), 0 1px 6px rgba(0,0,0,.24);
+    --menu-shadow:var(--glass-inset), 0 24px 56px rgba(0,0,0,.44), 0 4px 14px rgba(0,0,0,.32);
+  }
+}
+:root[data-theme="night"], :root[data-theme="nord"],
+:root[data-theme="wabi"], :root[data-theme="inkblack"]{
+  --glass-border:rgba(255,255,255,.32);
+  --glass-shadow:0 20px 48px rgba(0,0,0,.38), 0 3px 10px rgba(0,0,0,.28);
+  --glass-shadow-sm:0 10px 26px rgba(0,0,0,.32), 0 1px 6px rgba(0,0,0,.24);
+  --menu-shadow:var(--glass-inset), 0 24px 56px rgba(0,0,0,.44), 0 4px 14px rgba(0,0,0,.32);
+}
+/* 底栏 / 输入区 / 主按钮 / 选中滑块 / 标志：外影同步柔化，内高光不动 */
+.dock{
+  box-shadow:var(--glass-inset),
+    0 12px 34px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 2px 7px color-mix(in srgb, var(--ink) 5%, transparent) !important;
+}
+.slots{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 18px 30px -20px rgba(255,255,255,.85),
+    inset 0 -14px 26px -18px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 10px 26px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 1px 6px color-mix(in srgb, var(--ink) 4%, transparent) !important;
+}
+.slots:focus-within{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 18px 30px -20px rgba(255,255,255,.85),
+    0 0 0 5px color-mix(in srgb, var(--accent) 15%, transparent),
+    0 10px 26px color-mix(in srgb, var(--ink) 6%, transparent) !important;
+}
+.navbtn.primary,.btn.primary:not(.ana-toggle-row .btn):not(.listen-row .btn),
+.login-main,.confirm-btns .btn.primary{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 14px 24px -14px rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(0,0,0,.14),
+    0 10px 24px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 2px 6px color-mix(in srgb, var(--accent) 15%, transparent) !important;
+}
+.seg button.on{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.35),
+    0 4px 12px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 1px 3px color-mix(in srgb, var(--ink) 6%, transparent) !important;
+}
+.brand-logo{
+  box-shadow:0 6px 16px rgba(0,99,214,.20), inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -6px 12px -6px rgba(0,40,110,.35);
+}
+/* 背景光晕再收一档，底子更干净 */
+@media (prefers-color-scheme: light){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(920px 580px at 6% -8%, rgba(84,163,245,.25), transparent 62%),
+      radial-gradient(760px 560px at 104% 34%, rgba(120,180,240,.10), transparent 62%),
+      radial-gradient(860px 600px at 96% 110%, rgba(155,135,245,.11), transparent 62%),
+      linear-gradient(168deg,#e8f1f9 0%,#f7fafc 52%,#eef0f7 100%);
+    background-attachment:fixed;
+  }
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) body{
+    background:
+      radial-gradient(860px 540px at 6% -8%, rgba(46,110,200,.20), transparent 62%),
+      radial-gradient(800px 560px at 98% 110%, rgba(110,95,220,.09), transparent 62%),
+      linear-gradient(168deg,#0e1a29 0%,#0c141d 56%,#0d1322 100%);
+    background-attachment:fixed;
+  }
+}
+</style>
+<style>
+/* ============================================================
+   字贴横线层（字母基线贴近横线，像写在四线格底线上）：
+   病根：词槽高 44px、镜像字顶对齐，基线悬在横线上方十几像素。
+   修法（全 em 比例，各档字号/横竖屏自动同比例）：
+   1) 输入框高度收到 1.38em、顶部内边距 .25em 把内部文字
+      （光标 + 提示淡字 placeholder）基线压到横线上方约 3px；
+   2) 镜像层（打对绿字/打错红字/提示淡字尾巴）改底对齐 +
+      微调 -.02em，基线与光标、横线三者对齐，字底只留约 3px；
+   3) 标点同行高、同下移，基线与字母一致，不再悬空。
+   横线位置/粗细/颜色、词槽宽度、布局其余部分全不动。
+   ============================================================ */
+input.slot{
+  height:1.38em; min-height:32px;
+  padding-top:.25em; padding-bottom:0;
+  line-height:1.15;
+}
+.slot-mirror{
+  top:auto; bottom:0; height:auto;
+  padding-top:0; padding-bottom:0;
+  line-height:1.15;
+  transform:translateY(-.02em);
+}
+.punct{
+  line-height:1.15; padding-bottom:0;
+  transform:translateY(-.02em);
+}
+@media (orientation:landscape) and (max-height:540px){
+  input.slot{ min-height:32px; }
+}
+</style>
+<style>
+/* ============================================================
+   顶部数据两排并一排层（只加新层）：
+   两排十指标与下方重复——等级=三下拉、进度=题目区第几/总句、
+   计时/星星/打卡=我的成绩。首页只留五项常驻：
+   今日（带小进度条）/ 到期复习 / 每百对率（蓝小环+数字）/ 连对 / 错题。
+   单色灰图标、数字弱化、玻璃材质全沿用；省下的一排高度由
+   输入区弹性吸收（.slots flex:1），满屏排布自动重新分配。
+   被删指标的数据统计与成绩页/错题本数字完整保留（计时已
+   补进我的成绩页卡片，见 renderStats）。
+   ============================================================ */
+.topbar{ gap:0; }
+.srow-one{ padding:7px 8px; }
+.srow-one .stat{ flex:1 1 0; gap:2px; }
+.srow-one .goalbar{
+  display:block; width:min(76px,82%); height:4px; border-radius:999px;
+  background:color-mix(in srgb, var(--ink) 10%, transparent);
+  overflow:hidden; margin-top:2px;
+}
+.srow-one .goalbar i{
+  display:block; height:100%; width:0; border-radius:999px;
+  background:var(--accent); transition:width .45s ease;
+}
+.srow-one .accwrap{ display:inline-flex; align-items:center; gap:6px; }
+.srow-one .ring{ width:22px; height:22px; }
+.srow-one .ring-in{ width:16px; height:16px; }
+@media (max-width:640px){
+  .srow-one{ padding:6px 6px; }
+  .srow-one .ring{ width:20px; height:20px; }
+  .srow-one .ring-in{ width:14px; height:14px; }
+  .srow-one .goalbar{ width:min(64px,86%); }
+}
+@media (orientation:portrait) and (max-height:790px){
+  .srow-one{ padding:5px 6px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .srow-one{ padding:4px 6px; }
+  .srow-one .ring{ width:19px; height:19px; }
+  .srow-one .ring-in{ width:13px; height:13px; }
+  .srow-one .goalbar{ margin-top:1px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .srow-one .goalbar i{ transition:none; }
+}
+</style>
+<style>
+/* ============================================================
+   顶部数据一排加入计时+日期层（只加新层）：
+   五项变七项——日期/今日/到期复习/每百对率/连对/错题/计时。
+   日期/今日/每百对率内容最宽，多分一点份额，连对/错题收窄；
+   今日进度条收窄；手机竖屏标签/数字/圆环各收一档，
+   七项不挤不截断；日期取设备本地日期自动更新；
+   图标单色灰、数字弱化沿用既有层，计时与成绩页同源。
+   ============================================================ */
+.srow-one .stat{ padding:2px 1px; min-width:0; }
+.srow-one .stat:first-child{ flex:1.12 1 0; }
+.srow-one .stat:nth-child(2){ flex:1.18 1 0; }
+.srow-one .stat:nth-child(3){ flex:1.05 1 0; }
+.srow-one .stat:nth-child(4){ flex:1.24 1 0; } /* 「每百对率」四字标签，多分一点宽度不挤 */
+.srow-one .stat:nth-child(5),.srow-one .stat:nth-child(6){ flex:.82 1 0; }
+.srow-one .stat:last-child{ flex:1.02 1 0; }
+.srow-one .goalbar{ width:min(52px,78%); }
+.srow-one .accwrap{ gap:4px; }
+@media (max-width:640px){
+  .srow-one{ padding:6px 3px; }
+  .srow-one .shead{ font-size:9px; gap:2px; }
+  .srow-one .sic{ width:9.5px; height:9.5px; }
+  .srow-one .stat b{ font-size:11.5px; }
+  .srow-one .ring{ width:16px; height:16px; }
+  .srow-one .ring-in{ width:11px; height:11px; }
+  .srow-one .accwrap{ gap:3px; }
+  .srow-one .goalbar{ width:min(46px,82%); }
+}
+@media (max-width:360px){
+  .srow-one .shead{ font-size:8.5px; }
+  .srow-one .stat b{ font-size:11px; }
+  .srow-one .ring{ width:15px; height:15px; }
+  .srow-one .ring-in{ width:10px; height:10px; }
+}
+</style>
+<style>
+/* ============================================================
+   细节打磨层（只加新层，不动布局/功能）：
+   1) 课名完整显示：场景标签不再省略号截断。标签行允许换行，
+      课名长时场景标签占满一行（必要时标签内折行），共几句 /
+      等级 / 第几句排到第二行；短课名照旧一排。课名一个字不去。
+   2) 三下拉加回小箭头：玻璃层的 background 简写把早先的箭头
+      背景图冲掉了，这里把灰色 chevron 作为第一层背景叠回玻璃
+      渐变之上，选单行为、玻璃质感全不变。
+   3) 词槽横线加深一档：未打词的横线向次级墨色掺一档，
+      变成更明确的蓝灰，框内不虚；当前词蓝线、打对绿线、
+      打错红线、字母贴线、标点贴紧全部保持。
+   ============================================================ */
+
+/* ---------- 1) 场景标签完整显示课名 ---------- */
+.type-stage .meta{ flex-wrap:wrap; row-gap:5px; }
+.type-stage .meta #mScene{
+  flex:0 1 auto; max-width:100%;
+  white-space:normal; overflow:visible; text-overflow:clip;
+  overflow-wrap:anywhere; line-height:1.5; border-radius:12px;
+}
+
+/* ---------- 2) 三下拉灰色小箭头 ---------- */
+.toolbar.slim .selgroup select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a97a5' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"), var(--glass-bg) !important;
+  background-repeat:no-repeat, no-repeat !important;
+  background-position:right 8px center, center !important;
+  background-size:11px 11px, cover !important;
+}
+.toolbar.slim .selgroup:first-child select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a97a5' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"), linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 17%, transparent),
+    color-mix(in srgb, var(--accent) 9%, transparent)) !important;
+  background-repeat:no-repeat, no-repeat !important;
+  background-position:right 8px center, center !important;
+  background-size:11px 11px, cover !important;
+}
+@media (max-width:420px){
+  .toolbar.slim .selgroup select,
+  .toolbar.slim .selgroup:first-child select{
+    background-position:right 6px center, center !important;
+    background-size:10px 10px, cover !important;
+  }
+}
+
+/* ---------- 3) 词槽横线加深一档 ---------- */
+.slot:not(.ok):not(.bad):not(.part-bad):not(.cur){
+  border-bottom-color:color-mix(in srgb, var(--slot) 66%, var(--ink2));
+}
+</style>
+<style>
+/* ============================================================
+   顶部数据去掉连对/错题层（只加新层）：
+   一排七项变五项——日期/今日/到期复习/每百对率/计时。
+   连对/错题只是首页不显示，错题本页与成绩页统计保留、
+   统计逻辑不动。五项份额重新分配、更舒展：日期/今日/
+   每百对率内容最宽多分一点；七项时被压小的标签/数字/
+   圆环/今日进度条在手机上各放回一档。
+   ============================================================ */
+.srow-one{ padding:7px 10px; }
+.srow-one .stat:first-child{ flex:1.08 1 0; }
+.srow-one .stat:nth-child(2){ flex:1.14 1 0; }
+.srow-one .stat:nth-child(3){ flex:1.05 1 0; }
+.srow-one .stat:nth-child(4){ flex:1.06 1 0; }
+.srow-one .stat:nth-child(5),.srow-one .stat:last-child{ flex:.97 1 0; }
+.srow-one .goalbar{ width:min(64px,80%); }
+.srow-one .accwrap{ gap:5px; }
+@media (max-width:640px){
+  .srow-one{ padding:6px 6px; }
+  .srow-one .shead{ font-size:10.5px; gap:3px; }
+  .srow-one .sic{ width:12px; height:12px; }
+  .srow-one .stat b{ font-size:13.5px; }
+  .srow-one .ring{ width:20px; height:20px; }
+  .srow-one .ring-in{ width:14px; height:14px; }
+  .srow-one .accwrap{ gap:4px; }
+  .srow-one .goalbar{ width:min(58px,84%); }
+}
+@media (max-width:360px){
+  .srow-one .shead{ font-size:10px; }
+  .srow-one .stat b{ font-size:12.5px; }
+  .srow-one .ring{ width:18px; height:18px; }
+  .srow-one .ring-in{ width:12.5px; height:12.5px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .srow-one{ padding:4px 6px; }
+}
+</style>
+<style>
+/* ============================================================
+   顶部弱化 + 进度上移层（用户反馈，只加新层）：
+   1) 「第N/总句」从题目下方标签行移进顶部数据一排，作
+      「进度」小字项（15 / 2582），字号比其他数字再小一档、
+      颜色更淡；题目下方只留场景课名 + 共几句 + 等级。
+   2) 顶部整体降噪退成背景信息：数据一排 / 三下拉 / 练习
+      模式行字色变淡、字重降、边框与底色更透更轻、阴影
+      近乎去掉；选中态蓝色保留但柔和（掺灰降饱和）。
+      品牌栏、题目、输入区、按钮层级全部不动——眼睛第一
+      落点回到题目和输入区。弱化不弱到看不清：下拉文字
+      仍是可读的次级墨色，选中项靠柔蓝底+蓝字可辨。
+   ============================================================ */
+
+/* ---------- 1) 数据一排六项：日期/今日/进度/到期复习/每百对率/计时 ---------- */
+.srow-one{
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 40%, transparent),
+    color-mix(in srgb, var(--card) 24%, transparent) 55%,
+    color-mix(in srgb, var(--card) 32%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),
+    0 4px 14px color-mix(in srgb, var(--ink) 4%, transparent) !important;
+}
+.srow-one::before,.srow-one::after{ opacity:.38; }
+.srow-one .stat:first-child{ flex:1.02 1 0; }
+.srow-one .stat:nth-child(2){ flex:1.08 1 0; }
+.srow-one .stat:nth-child(3){ flex:1.2 1 0; }
+.srow-one .stat:nth-child(4){ flex:1.02 1 0; }
+.srow-one .stat:nth-child(5){ flex:1.04 1 0; }
+.srow-one .stat:last-child{ flex:.94 1 0; }
+.srow-one .stat + .stat{
+  border-left-color:color-mix(in srgb, var(--ink) 4%, transparent) !important;
+}
+.srow-one .shead{
+  font-weight:500; opacity:1;
+  color:color-mix(in srgb, var(--ink2) 78%, transparent);
+}
+.srow-one .sic{ opacity:.55; }
+.srow-one .stat b{
+  font-size:13px; font-weight:500;
+  color:color-mix(in srgb, var(--ink) 52%, var(--ink2));
+}
+/* 进度数字：再小一档、再淡一档，本来就该弱化 */
+.srow-one .stat.progcell b{
+  font-size:11.5px; font-weight:500; letter-spacing:.01em;
+  color:color-mix(in srgb, var(--ink2) 88%, transparent);
+  white-space:nowrap;
+}
+.srow-one .goalbar{ background:color-mix(in srgb, var(--ink) 7%, transparent); }
+.srow-one .goalbar i{ background:color-mix(in srgb, var(--accent) 55%, var(--ink2)); }
+.srow-one .ring{ opacity:.68; }
+@media (max-width:640px){
+  .srow-one{ padding:6px 4px; }
+  .srow-one .shead{ font-size:9.5px; gap:2px; }
+  .srow-one .sic{ width:10px; height:10px; }
+  .srow-one .stat b{ font-size:12px; }
+  .srow-one .stat.progcell b{ font-size:10.5px; }
+  .srow-one .ring{ width:17px; height:17px; }
+  .srow-one .ring-in{ width:12px; height:12px; }
+  .srow-one .goalbar{ width:min(50px,84%); }
+}
+@media (max-width:360px){
+  .srow-one .shead{ font-size:9px; }
+  .srow-one .stat b{ font-size:11.5px; }
+  .srow-one .stat.progcell b{ font-size:10px; }
+  .srow-one .ring{ width:16px; height:16px; }
+  .srow-one .ring-in{ width:11px; height:11px; }
+}
+
+/* ---------- 2) 三下拉：透底、淡边、字重降，选中柔蓝 ---------- */
+.toolbar.slim .selgroup select{
+  color:color-mix(in srgb, var(--ink) 68%, var(--ink2));
+  font-weight:500;
+  border-color:color-mix(in srgb, var(--ink) 6%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),
+    0 3px 10px color-mix(in srgb, var(--ink) 3.5%, transparent) !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7b4c0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
+    linear-gradient(155deg,
+      color-mix(in srgb, var(--card) 38%, transparent),
+      color-mix(in srgb, var(--card) 22%, transparent)) !important;
+  background-repeat:no-repeat, no-repeat !important;
+  background-position:right 8px center, center !important;
+  background-size:11px 11px, cover !important;
+}
+.toolbar.slim .selgroup:first-child select{
+  color:color-mix(in srgb, var(--accent) 72%, var(--ink2));
+  font-weight:600;
+  border-color:color-mix(in srgb, var(--accent) 16%, transparent) !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7b4c0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
+    linear-gradient(155deg,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      color-mix(in srgb, var(--accent) 5%, transparent)) !important;
+  background-repeat:no-repeat, no-repeat !important;
+  background-position:right 8px center, center !important;
+  background-size:11px 11px, cover !important;
+}
+@media (max-width:420px){
+  .toolbar.slim .selgroup select,
+  .toolbar.slim .selgroup:first-child select{
+    background-position:right 6px center, center !important;
+    background-size:10px 10px, cover !important;
+  }
+}
+
+/* ---------- 3) 练习模式行：标签/未选淡，选中柔蓝，全屏退后 ---------- */
+.pmode-row .vlab{
+  font-weight:500;
+  color:color-mix(in srgb, var(--ink2) 80%, transparent);
+}
+.seg{
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 34%, transparent),
+    color-mix(in srgb, var(--card) 20%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),
+    0 3px 10px color-mix(in srgb, var(--ink) 3.5%, transparent) !important;
+}
+.seg button{
+  font-weight:500;
+  color:color-mix(in srgb, var(--ink2) 88%, transparent);
+}
+.seg button.on{
+  font-weight:600;
+  color:color-mix(in srgb, var(--accent) 76%, var(--ink2)) !important;
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--card) 72%, transparent),
+    color-mix(in srgb, var(--card) 52%, transparent)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),
+    0 2px 7px color-mix(in srgb, var(--ink) 6%, transparent) !important;
+}
+.fs-btn{
+  font-weight:500;
+  color:color-mix(in srgb, var(--ink) 58%, var(--ink2));
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 34%, transparent),
+    color-mix(in srgb, var(--card) 20%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),
+    0 3px 10px color-mix(in srgb, var(--ink) 3.5%, transparent) !important;
+}
+.fs-btn .fs-ic{ opacity:.65; }
+</style>
+<style>
+/* ============================================================
+   顶部五项 + 次级按钮再弱化层（用户反馈，只加新层）：
+   1) 顶部数据排去掉「到期复习」（太挤），剩日期/今日/进度/
+      每百对率/计时五项，宽度重新分配、字号放回一档更舒展；
+      到期复习功能、错题本与设置中心入口全保留。
+   2) 四按钮（句子分析/听语音/慢速读/收藏）与连听条（上一课/
+      听当前课/下一课）整体弱化一级：字色变淡、字重降 500、
+      底色更透、边框更轻、阴影近乎去掉，图标变灰，听语音
+      喇叭蓝降为柔和蓝灰——明确弱于上一句/提示/下一句主
+      按钮行。收藏已选态仍可辨，但同档柔化。功能全不变。
+   ============================================================ */
+
+/* ---------- 1) 数据一排五项：舒展分配 ---------- */
+.srow-one .stat:first-child{ flex:1.04 1 0; }
+.srow-one .stat:nth-child(2){ flex:1.12 1 0; }
+.srow-one .stat:nth-child(3){ flex:1.22 1 0; }
+.srow-one .stat:nth-child(4){ flex:1.24 1 0; } /* 「每百对率」四字标签，多分一点宽度不挤 */
+.srow-one .stat:nth-child(5),.srow-one .stat:last-child{ flex:1 1 0; }
+@media (max-width:640px){
+  .srow-one{ padding:6px 6px; }
+  .srow-one .shead{ font-size:10px; gap:3px; }
+  .srow-one .sic{ width:11px; height:11px; }
+  .srow-one .stat b{ font-size:12.5px; }
+  .srow-one .stat.progcell b{ font-size:11px; }
+  .srow-one .ring{ width:18px; height:18px; }
+  .srow-one .ring-in{ width:12.5px; height:12.5px; }
+  .srow-one .goalbar{ width:min(56px,84%); }
+}
+
+/* ---------- 2) 四按钮弱化一级 ---------- */
+.ana-toggle-row .btn{
+  font-weight:500;
+  color:color-mix(in srgb, var(--ink) 55%, var(--ink2)) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 34%, transparent),
+    color-mix(in srgb, var(--card) 20%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),
+    0 3px 10px color-mix(in srgb, var(--ink) 3.5%, transparent) !important;
+}
+.ana-toggle-row .btn::before{ opacity:.4; }
+.ana-toggle-row .bic{ color:color-mix(in srgb, var(--ink2) 82%, transparent); opacity:.85; }
+/* 听语音：与同排同底，喇叭降为柔和蓝灰，不再抢眼 */
+.ana-toggle-row .btn.primary .bic{ color:color-mix(in srgb, var(--accent) 45%, var(--ink2)); opacity:1; }
+/* 收藏已选：仍可辨，同档柔化 */
+#btnFav.faved{
+  color:color-mix(in srgb, var(--accent) 68%, var(--ink2)) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 9%, transparent),
+    color-mix(in srgb, var(--accent) 5%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+
+/* ---------- 3) 连听条再弱化一级 ---------- */
+.card .listen-row .btn{
+  font-weight:500;
+  color:color-mix(in srgb, var(--ink2) 88%, transparent) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--card) 30%, transparent),
+    color-mix(in srgb, var(--card) 17%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--ink) 4.5%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),
+    0 2px 8px color-mix(in srgb, var(--ink) 3%, transparent) !important;
+}
+.card .listen-row .btn.primary{
+  color:color-mix(in srgb, var(--accent) 52%, var(--ink2)) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 7%, transparent),
+    color-mix(in srgb, var(--accent) 4%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--accent) 13%, transparent) !important;
+}
+.listen-row .btn::before{ opacity:.32; }
+</style>
+<style>
+/* 今日/进度口径层：今日=今天完成数（次日清零、无目标数），进度=累计完成总数；
+   两数同档弱化（同字号、同淡色），与日期/每百对率/计时同排退成背景信息 */
+.srow-one .stat.todaycell b,.srow-one .stat.progcell b{
+  font-size:12.5px; font-weight:500; letter-spacing:.01em;
+  color:color-mix(in srgb, var(--ink2) 88%, transparent);
+  white-space:nowrap;
+}
+@media (max-width:640px){
+  .srow-one .stat.todaycell b,.srow-one .stat.progcell b{ font-size:11.5px; }
+}
+@media (max-width:360px){
+  .srow-one .stat.todaycell b,.srow-one .stat.progcell b{ font-size:11px; }
+}
+</style>
 </head>
 <body>
 <div id="djz-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#cdeee4,#f7e3c3 55%,#e3dcf5);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
@@ -2925,7 +4498,7 @@ html.kb-compact .brandbar{ display:none !important; }
     </div>
     <div class="brand-actions">
       <button type="button" class="icon-btn" id="btnGear" aria-label="设置" aria-haspopup="menu" aria-expanded="false" title="设置">
-        <svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12.00 4.20L13.75 4.40L15.32 2.36L17.25 3.26L16.69 5.77L17.52 6.48L18.61 7.87L21.17 7.53L21.90 9.53L19.72 10.91L19.80 12.00L19.60 13.75L21.64 15.32L20.74 17.25L18.23 16.69L17.52 17.52L16.13 18.61L16.47 21.17L14.47 21.90L13.09 19.72L12.00 19.80L10.25 19.60L8.68 21.64L6.75 20.74L7.31 18.23L6.48 17.52L5.39 16.13L2.83 16.47L2.10 14.47L4.28 13.09L4.20 12.00L4.40 10.25L2.36 8.68L3.26 6.75L5.77 7.31L6.48 6.48L7.87 5.39L7.53 2.83L9.53 2.10L10.91 4.28ZM12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 1 0 0-6.2Z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.97 9.84 L19.21 10.84 L21.22 10.79 L21.22 13.21 L19.21 13.16 L18.97 14.16 L18.46 15.41 L17.92 16.27 L19.37 17.67 L17.67 19.37 L16.27 17.92 L15.41 18.46 L14.16 18.97 L13.16 19.21 L13.21 21.22 L10.79 21.22 L10.84 19.21 L9.84 18.97 L8.59 18.46 L7.73 17.92 L6.33 19.37 L4.63 17.67 L6.08 16.27 L5.54 15.41 L5.03 14.16 L4.79 13.16 L2.78 13.21 L2.78 10.79 L4.79 10.84 L5.03 9.84 L5.54 8.59 L6.08 7.73 L4.63 6.33 L6.33 4.63 L7.73 6.08 L8.59 5.54 L9.84 5.03 L10.84 4.79 L10.79 2.78 L13.21 2.78 L13.16 4.79 L14.16 5.03 L15.41 5.54 L16.27 6.08 L17.67 4.63 L19.37 6.33 L17.92 7.73 L18.46 8.59 Z"/><circle cx="12" cy="12" r="3.1"/></svg>
       </button>
       <button type="button" class="icon-btn" id="btnAccount" aria-label="登录" aria-haspopup="dialog" title="登录">
         <svg class="avatar-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
@@ -2935,22 +4508,20 @@ html.kb-compact .brandbar{ display:none !important; }
   </div>
 
 
-  <!-- ======= stats ======= -->
+  <!-- ======= stats：顶部数据一排五项（日期/今日/进度/每百对率/计时）。
+       今日 = 今天打卡完成总数（所有分类合计），次日清零，不带目标数、爱打多少打多少；
+       进度 = 从开始打卡至今的累计完成总数（所有分类合计），不是当前分类第几句；
+       两数按账号分别保存（见打卡计数模块），数字同档弱化；
+       到期复习不在首页显示（太挤），功能与错题本/设置中心入口照常；
+       连对/错题只在错题本与我的成绩里看，统计逻辑照常；
+       计时与成绩页「本次练习计时」同源同步 ======= -->
   <div class="topbar" id="topbar">
-    <div class="srow">
-      <span class="stat lvlcell"><span class="shead"><svg class="sic c-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>等级</span><span class="lvl" id="lvlBadge">L1 · 小学</span></span>
-      <span class="stat wide progwrap"><span class="shead"><svg class="sic c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.5-4.5"/><path d="M2 19h20"/></svg>进度</span><b id="stProg">0 / 0</b></span>
-      <span class="stat"><span class="shead"><svg class="sic c-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-1.5 4.8-2.8 6.2C7.9 9.6 7 11 7 13a5 5 0 0 0 10 0c0-1.2-.5-2.2-1-3-.3 1-.9 1.7-1.7 2.2.3-2.7-.6-6.7-2.3-10.2zM12 22a3.2 3.2 0 0 1-3.2-3.2c0-1.3.7-2.2 1.4-3 .6-.7 1.2-1.4 1.8-2.6.6 1.2 1.2 1.9 1.8 2.6.7.8 1.4 1.7 1.4 3A3.2 3.2 0 0 1 12 22z"/></svg>今日</span><b id="stGoal">0 / 20</b></span>
-      <span class="stat"><span class="shead"><svg class="sic c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>打卡</span><b id="stDays">0 天</b></span>
-      <span class="stat"><span class="shead"><svg class="sic c-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>到期复习</span><b id="stDue">0</b></span>
-    </div>
-    <div class="srow">
-      <span class="ringcell"><span class="ring" id="accRing"><span class="ring-in" id="accRingTxt">—</span></span></span>
-      <span class="stat"><span class="shead"><svg class="sic c-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 2h4M12 2v3"/><circle cx="12" cy="14" r="7.5"/><path d="M12 10.5V14l2.5 1.5"/></svg>计时</span><b id="stTime">00:00</b></span>
-      <span class="stat"><span class="shead"><svg class="sic c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>正确率</span><b id="stAcc">—</b></span>
-      <span class="stat"><span class="shead"><svg class="sic c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20v-6M12 20V9M18 20V4"/></svg>连对</span><b id="stStreak">0</b></span>
-      <span class="stat"><span class="shead"><svg class="sic c-coral" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>错题</span><b id="stErr">0</b></span>
-      <span class="stat"><span class="shead"><svg class="sic c-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>星星</span><b id="stStars">0</b></span>
+    <div class="srow srow-one">
+      <span class="stat" id="stDateCell"><span class="shead"><svg class="sic c-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>日期</span><b id="stDate">—</b></span>
+      <span class="stat todaycell" title="今天打卡完成的句子数（所有分类合计），明天清零"><span class="shead"><svg class="sic c-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-1.5 4.8-2.8 6.2C7.9 9.6 7 11 7 13a5 5 0 0 0 10 0c0-1.2-.5-2.2-1-3-.3 1-.9 1.7-1.7 2.2.3-2.7-.6-6.7-2.3-10.2zM12 22a3.2 3.2 0 0 1-3.2-3.2c0-1.3.7-2.2 1.4-3 .6-.7 1.2-1.4 1.8-2.6.6 1.2 1.2 1.9 1.8 2.6.7.8 1.4 1.7 1.4 3A3.2 3.2 0 0 1 12 22z"/></svg>今日</span><b id="stToday">0</b></span>
+      <span class="stat progcell" title="从开始打卡至今累计完成的句子数（所有分类合计）"><span class="shead"><svg class="sic c-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>进度</span><b id="stTotal">0</b></span>
+      <span class="stat" id="stAccCell" title="每满 100 句结算一次对率"><span class="shead"><svg class="sic c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>每百对率</span><span class="accwrap"><span class="ring" id="accRing" aria-hidden="true"><span class="ring-in"></span></span><b id="stAcc">—</b></span></span>
+      <span class="stat"><span class="shead"><svg class="sic c-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5"/><path d="M12 2.5V6"/><circle cx="12" cy="14" r="7.5"/><path d="M12 10.5V14l2.4 1.8"/></svg>计时</span><b id="stTime" role="timer">00:00</b></span>
     </div>
     <div class="auto-note" id="autoNote">自动定级：从小学水平起步，最近 20 句出错率降到 10% 以内自动升级，错误太多会自动降一级巩固。全程不用手动调。</div>
   </div>
@@ -2998,7 +4569,6 @@ html.kb-compact .brandbar{ display:none !important; }
           <span class="tag" id="mScene">场景</span>
           <span class="tag" id="mLessonTotal" style="display:none"></span>
           <span class="tag" id="mLevel">等级</span>
-          <span id="mIdx"></span>
         </div>
         <!-- 连听字幕：只在连听读课时出现，盖在打字框上（大框不动、没有小框）——正在读的英文大字 + 中文对照，读到哪句跟到哪句；出字幕时下面的输入横线消失，读完自动恢复 -->
         <div class="listen-caption" id="listenCaption" aria-live="polite">
@@ -3042,7 +4612,7 @@ html.kb-compact .brandbar{ display:none !important; }
            这首歌的全部歌词（英文 + 中文）：正在练的那句高亮，点任意一句跳过去练；
            只练歌词打字，不带原唱播放 ======= -->
       <div class="song-bar" id="songBar">
-        <div class="song-head"><span class="song-name" id="songName">🎵</span><span class="song-artist" id="songArtist"></span></div>
+        <div class="song-head"><span class="song-name" id="songName"></span><span class="song-artist" id="songArtist"></span></div>
         <div class="song-lyrics" id="songLyrics" aria-label="歌词"></div>
         <p class="song-note">歌词就是练习句：一句一句打，打到哪句、歌词里哪句高亮；点歌词里任意一句，直接跳到那句练。歌词按主歌＋副歌整理，重复的副歌只收一次。</p>
       </div>
@@ -3136,26 +4706,26 @@ html.kb-compact .brandbar{ display:none !important; }
           <div class="vrow">
             <span class="vlab">按键音</span>
             <select id="keySoundSel" aria-label="按键音音色">
-              <option value="water">💧 水滴</option>
-              <option value="mech">⌨️ 机械键盘</option>
-              <option value="piano">🎹 钢琴</option>
-              <option value="bird">🐦 鸟叫</option>
-              <option value="laugh">😄 哈哈笑声</option>
-              <option value="bullet">🔫 子弹声</option>
-              <option value="bubble">🫧 气泡</option>
-              <option value="wood">🪵 木块</option>
-              <option value="coin">🪙 金币</option>
-              <option value="bell">🔔 风铃</option>
-              <option value="laser">⚡ 激光</option>
-              <option value="pop">💋 啵啵</option>
-              <option value="cat">🐱 猫叫</option>
-              <option value="arcade">🕹️ 游戏机</option>
-              <option value="typewriter">⌨️ 打字机</option>
-              <option value="xylophone">🎵 木琴</option>
-              <option value="bamboo">🎋 竹筒</option>
-              <option value="spring">🌀 弹簧</option>
-              <option value="shutter">📸 快门</option>
-              <option value="musicbox">🎶 八音盒</option>
+              <option value="water">水滴</option>
+              <option value="mech">机械键盘</option>
+              <option value="piano">钢琴</option>
+              <option value="bird">鸟叫</option>
+              <option value="laugh">哈哈笑声</option>
+              <option value="bullet">子弹声</option>
+              <option value="bubble">气泡</option>
+              <option value="wood">木块</option>
+              <option value="coin">金币</option>
+              <option value="bell">风铃</option>
+              <option value="laser">激光</option>
+              <option value="pop">啵啵</option>
+              <option value="cat">猫叫</option>
+              <option value="arcade">游戏机</option>
+              <option value="typewriter">打字机</option>
+              <option value="xylophone">木琴</option>
+              <option value="bamboo">竹筒</option>
+              <option value="spring">弹簧</option>
+              <option value="shutter">快门</option>
+              <option value="musicbox">八音盒</option>
             </select>
             <button class="btn" id="btnKeyTest" type="button"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> 试听一声</button>
           </div>
@@ -3234,20 +4804,10 @@ html.kb-compact .brandbar{ display:none !important; }
   <section id="panel-stats" class="panel">
     <div class="sec-title">我的成绩</div>
     <div class="stat-grid" id="statGrid"></div>
+    <div class="sec-title" style="font-size:17px">每百对率（每满 100 句结算一次）</div>
+    <div id="acc100Box"></div>
     <div class="sec-title" style="font-size:17px">徽章</div>
     <div class="badges" id="badgeWall"></div>
-    <div class="sec-title" style="font-size:17px">每日目标</div>
-    <div class="goal-row">
-      <span>每天练</span>
-      <select id="goalSel" aria-label="每日目标句数">
-        <option value="10">10 句</option>
-        <option value="20">20 句</option>
-        <option value="30">30 句</option>
-        <option value="50">50 句</option>
-      </select>
-      <span id="goalTxt"></span>
-    </div>
-    <div class="prog"><i id="goalBar"></i></div>
     <div class="sec-title" style="font-size:17px">弱项（常错的字母和单词）</div>
     <div id="weakBox"></div>
     <div class="btnrow"><button class="btn primary" id="btnWeak">开始弱项专练</button></div>
@@ -16560,7 +18120,6 @@ const state = {
   wordStats: {},              // word -> {wrong, seen, stab} 单词级记忆模型
   letterStats: {},            // letter -> 拼错次数
   log: {},                    // "YYYY-MM-DD" -> {done, first, wrongIds:[]}
-  dailyGoal: 20,
   totals: { typedWords: 0, typeSecs: 0, doneSent: 0 },
   settings: { engine: "auto", accent: "us", voiceName: "", speed: "calm", theme: "", keySound: "water", edgeVoice: "auto", devStyle: "std" },
   customs: [], removedCustoms: new Set(),
@@ -16581,7 +18140,7 @@ function saveState(){
         errors: [...state.errors.values()].map(e=> ({ id: e.sent.id, wrong: e.wrong, stability: e.stability, nextDue: e.nextDue, lastSeen: e.lastSeen, lapses: e.lapses || 0 })),
         review: [...state.review.values()].map(r=> ({ id: r.sent.id, stability: r.stability, nextDue: r.nextDue, lastSeen: r.lastSeen })),
         wordStats: state.wordStats, letterStats: state.letterStats, log: state.log,
-        dailyGoal: state.dailyGoal, totals: state.totals, settings: state.settings,
+        totals: state.totals, settings: state.settings,
         customs: state.customs, removed: [...state.removedCustoms],
         scopePos: state.scopePos, catSel: (document.getElementById("catSel") || {}).value || "",
         waySel: (document.getElementById("waySel") || {}).value || "",
@@ -16597,7 +18156,6 @@ function loadState(){
   state.level = d.level || 1; state.results = d.results || []; state.streak = d.streak || 0;
   state.stars = d.stars || 0; state.badges = new Set(d.badges || []); state.favs = new Set(d.favs || []);
   state.wordStats = d.wordStats || {}; state.letterStats = d.letterStats || {}; state.log = d.log || {};
-  state.dailyGoal = d.dailyGoal || 20;
   state.totals = Object.assign(state.totals, d.totals || {});
   state.settings = Object.assign(state.settings, d.settings || {});
   state.customs = d.customs || []; state.removedCustoms = new Set(d.removed || []);
@@ -16623,6 +18181,107 @@ function loadState(){
 const DAY_MS = 24*60*60*1000;
 function todayStart(ts){ const d = new Date(ts||Date.now()); d.setHours(0,0,0,0); return d.getTime(); }
 function todayKey(ts){ const d = new Date(ts||Date.now()); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+/* ---------- 打卡计数：今日 / 进度（累计） ----------
+   口径（用户定版）：今日 = 今天打卡完成总数（每日一练/小学/日常口语等所有分类合计），
+   次日清零，不设每日目标、爱打多少打多少；进度 = 从开始打卡至今的累计完成总数
+   （所有分类合计），不是当前分类第几句。打完一句两数同步 +1 并立刻落盘，刷新/重开不丢。
+   一个账户一个信息：按登录账号标识分键存本机 localStorage，未登录游客单独一份；
+   游客与各账号互不串扰，切换账号显示各自数字，退回游客仍是游客自己的数字。
+   注意：这是同设备分账号的本地版；真实跨设备同步需要后端账号系统（登录脚本 AUTH_API
+   接通后，把本模块的读写换成后端接口即可，口径不变）。
+   迁移：首次启用时用现有统计初始化——累计取 max(totals.doneSent, 历史 log.done 合计)、
+   今日取今天 log.done，宁可从现有可查总数起算，绝不清零重来；只迁移一次，
+   之后新账号、游客各自从 0 起算，互不影响。 */
+const CHECKIN_KEY = "english-pro-checkin-v1";
+const ACCOUNT_KEY = "english-pro-account-v1";   // 与登录脚本 AUTH_KEY 同一键，只读账号标识
+let checkinStore = null, checkinOwner = "", checkinRec = null;
+function checkinOwnerKey(){
+  try{
+    const a = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null");
+    if(a && (a.account || a.name)) return "acct|" + (a.method || "") + "|" + (a.account || "") + "|" + (a.name || "");
+  }catch(e){}
+  return "guest";
+}
+function saveCheckin(){ try{ localStorage.setItem(CHECKIN_KEY, JSON.stringify(checkinStore)); }catch(e){} }
+function rollCheckin(rec){ const t = todayKey(); if(rec.date !== t){ rec.date = t; rec.today = 0; } return rec; }
+function ensureCheckin(){
+  if(!checkinStore){
+    try{ checkinStore = JSON.parse(localStorage.getItem(CHECKIN_KEY) || "null"); }catch(e){}
+    if(!checkinStore || typeof checkinStore !== "object" || !checkinStore.owners) checkinStore = { v: 1, owners: {} };
+  }
+  const owner = checkinOwnerKey();
+  if(owner !== checkinOwner || !checkinRec){
+    checkinOwner = owner;
+    if(!checkinStore.owners[owner]){
+      if(!checkinStore.migrated){
+        const logSum = Object.values(state.log || {}).reduce((a, x)=> a + ((x && x.done) || 0), 0);
+        const todayDone = (state.log[todayKey()] || {}).done || 0;
+        checkinStore.owners[owner] = { total: Math.max(state.totals.doneSent || 0, logSum, todayDone), today: todayDone, date: todayKey() };
+        checkinStore.migrated = true;
+      } else {
+        checkinStore.owners[owner] = { total: 0, today: 0, date: todayKey() };
+      }
+      saveCheckin();
+    }
+    checkinRec = checkinStore.owners[owner];
+  }
+  const before = checkinRec.date;
+  rollCheckin(checkinRec);               // 跨天：今日清零，累计不清
+  if(before !== checkinRec.date) saveCheckin();
+  return checkinRec;
+}
+function bumpCheckin(){ const r = ensureCheckin(); r.today++; r.total++; saveCheckin(); return r; }
+/* ---------- 每百对率：每满 100 句结算一次 ----------
+   口径（用户定版）：不是滚动百分比。按 100 句一块记账——每句判定一次
+   （整句一次打对计对；拼错进错题本、用过提示、交卷检查过都计不对，
+   与原正确率同一判定，见 recordResult），满 100 句结算该百句对率
+   （打对句数/100，即百分比数值就是打对句数），存入历史；新一块重新
+   从 0 记，进行中不滚动更新显示值。顶部显示最近一个已结算百句的
+   百分比，环同步；未满第一个 100 前顶部显示当前块进度 n/100（环按
+   进度走），不拿滚动百分比冒充。成绩页列全部历史（第1百、第2百…）
+   和当前块进度。数据挂在打卡记录 acc100 里随账号分开存、刷新不丢：
+   { hist:[已结算百分比…], n:当前块已判定句数, ok:当前块打对句数 }。
+   迁移：首次启用时只给当时在用的那个账号播种当前块——优先用现有
+   results（最近判定记录，真实数据）起算；results 为空但已有累计时，
+   当前块句数取累计的零头、打对数按历史日志一次打对占比估算；
+   绝不清零重来，也不编造已结算历史。之后新账号从 0 起算。 */
+function ensureAcc100(rec){
+  if(rec.acc100 && Array.isArray(rec.acc100.hist)) return rec.acc100;
+  if(!state._loaded) return { hist: [], n: 0, ok: 0 };   // 存档还没读完先不播种，免得拿空数据定格
+  let a = { hist: [], n: 0, ok: 0 };
+  if(checkinStore && !checkinStore.accMigrated){
+    const r = state.results || [];
+    if(r.length){ a.n = Math.min(99, r.length); a.ok = r.slice(-a.n).filter(Boolean).length; }
+    else if((rec.total || 0) > 0){
+      a.n = rec.total % 100;
+      const done = Object.values(state.log || {}).reduce((x, d)=> x + ((d && d.done) || 0), 0);
+      const first = Object.values(state.log || {}).reduce((x, d)=> x + ((d && d.first) || 0), 0);
+      a.ok = done > 0 ? Math.min(a.n, Math.round(a.n * first / done)) : 0;
+    }
+    checkinStore.accMigrated = true;
+  }
+  rec.acc100 = a; saveCheckin();
+  return a;
+}
+function bumpAcc100(ok){
+  const rec = ensureCheckin(), a = ensureAcc100(rec);
+  a.n++; if(ok) a.ok++;
+  if(a.n >= 100){
+    a.hist.push(a.ok);   // 打对句数/100，百分比数值即打对句数
+    const pct = a.ok, nth = a.hist.length;
+    a.n = 0; a.ok = 0;
+    saveCheckin();
+    if(typeof toast === "function") setTimeout(()=> toast(`满 100 句了：第 ${nth} 百对率 ${pct}%（这一百句一次打对 ${pct} 句）`), 60);
+    return;
+  }
+  saveCheckin();
+}
+/* 登录/退出后由账号脚本调用：换到该账号自己的今日/累计并刷新显示 */
+window.__epCheckinRefresh = function(){
+  checkinOwner = "__force__"; ensureCheckin();
+  if(typeof updateStats === "function") updateStats();
+  if(typeof renderStats === "function") renderStats();   // 成绩页今日/累计同步换到该账号口径
+};
 function isDue(e, now){ return !!e && (e.nextDue||0) <= (now||Date.now()); }
 function dueErrors(){ return [...state.errors.values()].filter(e=> isDue(e)).sort((a,b)=> (a.nextDue||0)-(b.nextDue||0)); }
 /* 打对过的句子同样排期复习：到期的和到期错题一起排在当天练习最前面 */
@@ -16673,7 +18332,7 @@ const BADGES = [
   ["first10","🌱","练对 10 句"],["first100","🌿","累计练对 100 句"],["first500","🌳","累计练对 500 句"],["first1000","🏆","累计练对 1000 句"],
   ["streak10","🔥","一次连对 10 句"],["streak25","⚡","一次连对 25 句"],
   ["days7","📅","连续打卡 7 天"],["days30","🗓️","连续打卡 30 天"],
-  ["goal1","🎯","首次达成每日目标"],["goal7","🏅","累计 7 天达成目标"],
+  ["goal1","🎯","一天完成 20 句"],["goal7","🏅","一天完成 50 句"],
   ["wpm30","⌨️","速度达到 30 WPM"],["star100","⭐","攒到 100 颗星星"]
 ];
 function awardBadgeChecks(){
@@ -16682,8 +18341,8 @@ function awardBadgeChecks(){
   if(done >= 10) give("first10"); if(done >= 100) give("first100"); if(done >= 500) give("first500"); if(done >= 1000) give("first1000");
   if(state.streak >= 10) give("streak10"); if(state.streak >= 25) give("streak25");
   const sd = streakDays(); if(sd >= 7) give("days7"); if(sd >= 30) give("days30");
-  const t = state.log[todayKey()]; if(t && t.done >= state.dailyGoal) give("goal1");
-  if(Object.values(state.log).filter(x=> x.done >= state.dailyGoal).length >= 7) give("goal7");
+  const maxDay = Math.max(0, ...Object.values(state.log).map(x=> (x && x.done) || 0));
+  if(maxDay >= 20) give("goal1"); if(maxDay >= 50) give("goal7");
   if(state.stars >= 100) give("star100");
   if(currentWPM() >= 30 && state.totals.typedWords >= 100) give("wpm30");
 }
@@ -17812,7 +19471,7 @@ function updateSongBar(s){
   bar.classList.add("show");
   if(songSceneShown !== s.scene){
     songSceneShown = s.scene;
-    $("songName").textContent = "🎵 " + s.scene.replace(/^第\d+首\s*/, "");
+    $("songName").textContent =  s.scene.replace(/^第\d+首\s*/, "");
     $("songArtist").textContent = "";
     const list = BANK.filter(x=> x.cat === s.cat && x.scene === s.scene);
     const box0 = $("songLyrics");
@@ -18082,7 +19741,7 @@ function loadCurrent(){
     $("zhText").textContent = "这个范围练完了，换个场景或等级继续。";
     updateListenBar(null);
     updateSongBar(null);
-    $("slots").innerHTML = ""; $("mScene").textContent="—"; $("mLessonTotal").textContent=""; $("mLessonTotal").style.display="none"; $("mLevel").textContent="—"; $("mIdx").textContent="";
+    $("slots").innerHTML = ""; $("mScene").textContent="—"; $("mLessonTotal").textContent=""; $("mLessonTotal").style.display="none"; $("mLevel").textContent="—";
     updateStats(); renderVoiceBadge(); renderAnalysis(); return;
   }
   if(state.pmode === "dict"){
@@ -18105,8 +19764,9 @@ function loadCurrent(){
   updateListenBar(s);   // 连听条只在「每日一练」显示，换句时顺带停掉正在进行的连听
   updateSongBar(s);   // 歌词区只在「经典英文歌」显示：换歌换歌词、歌词高亮跟到当前句
   $("mLevel").textContent = "L" + s.lv + " · " + LVNAME[s.lv];
-  $("mIdx").textContent = "第 " + (state.qi+1) + " / " + state.queue.length + " 句";
+  /* 顶部「进度」是累计完成总数（updateStats 写），当前分类第几句只在成绩页「本轮进度」看 */
   $("btnFav").textContent = state.favs.has(s.id) ? "★ 已收藏" : "☆ 收藏";
+  $("btnFav").classList.toggle("faved", state.favs.has(s.id));
   renderSlots(); updateStats(); renderVoiceBadge(); renderAnalysis();
   /* 预取这一句的合成音兜底音频（已缓存则秒回）：真人录音没收录这句时点开就响，不用现连现等；预取不改变标识，实际播出哪个仍以播放结果为准 */
   if(state.settings.engine !== "device" && navigator.onLine !== false) setTimeout(()=>{ try{ edgeFetchAudio(s.en, false); }catch(e){} }, 500);
@@ -18196,6 +19856,17 @@ function renderSlots(shakeIdx){
   /* 重渲染前记住焦点在哪条横线；光标不记旧位置，一律回内容末尾（见 placeCaretAtEnd） */
   const ae = document.activeElement;
   const activeIdx = (ae && ae.classList && ae.classList.contains("slot-input")) ? +ae.getAttribute("data-idx") : null;
+  /* 标点贴词：句中逗号/分号/冒号与句末 .!? 都挂在前一个词槽右端显示（以前句中标点
+     直接被剥掉不显示，句末标点是 flex 里独立一格、隔着词间距悬空）。按原句逐 token
+     对齐：token 剥掉标点后非空 = 一个词槽，其尾部标点（容忍标点后跟引号）记到该词槽；
+     纯标点 token 记到前一个词槽。打字时词槽宽按答案长度固定，标点位置不跳。 */
+  const punctAfter = words.map(()=> "");
+  let punctWi = -1;
+  s.en.trim().split(/\s+/).forEach(tok=>{
+    if(tok.replace(/[.,!?;:"]/g,"")) punctWi++;
+    const pm = tok.match(/([.,!?;:]+)["\u201d']?$/);
+    if(pm && punctWi >= 0 && punctWi < words.length) punctAfter[punctWi] += pm[1];
+  });
   const infos = words.map((w,i)=>{
     const t = parts[i] || "";
     let cls = "slot slot-input", okWord = false;
@@ -18207,7 +19878,7 @@ function renderSlots(shakeIdx){
     if(!state.completed && i === curIdx) cls += " cur";
     if(okWord) cls += " wc" + (i % 4);   // 打对的词按词轮换四种彩色（--w1~--w4，所有配色各不相同）
     if(shakeIdx===i) cls += " shake";
-    const width = Math.max(3, Math.max(w.length, t.length) + 2);   // ch 按数字 0 的宽度算，m/w 等宽字母会超出，多留 2ch 免得首尾字母被裁掉
+    const width = Math.max(3, Math.max(w.length, t.length) + (punctAfter[i] ? 1 : 2));   // ch 按数字 0 的宽度算，m/w 等宽字母会超出，多留 2ch 免得首尾字母被裁掉；带标点的词槽只多留 1ch，标点才贴得住词尾
     /* 逐字镜像：已打的字由镜像层逐字画出来（输入框文字透明，只留光标）——
        打对的字母立刻是这个词的彩色（typing/ok 都带 wc 类按词轮换四色），对不上的字母立刻标红，改对立刻恢复彩色 */
     let mirrorCls = "slot-mirror", mirrorHtml = "";
@@ -18229,7 +19900,7 @@ function renderSlots(shakeIdx){
     }
     return { t, cls, width, mirrorCls, mirrorHtml, ghostPlaceholder };
   });
-  const punct = /[.!?]$/.test(s.en.trim()) ? s.en.trim().slice(-1) : "";
+  const punctSig = punctAfter.join("|");   // 标点位置签名：原地更新时位置变了必须重建，不能只比句末标点
   let chunks = null, ci = -1;
   if(state.pmode === "chunk"){
     chunks = sentenceChunks(s);
@@ -18249,10 +19920,10 @@ function renderSlots(shakeIdx){
   const slotsEl = $("slots");
   const existing = slotsEl.querySelectorAll(".slot-input");
   const existingChunks = slotsEl.querySelectorAll(".chunk");
-  const existingPunct = slotsEl.querySelector(".punct");
+  const existingPunctSig = slotsEl.dataset.punctSig || "";
   const canPatch = existing.length === words.length
     && (chunks ? existingChunks.length === chunks.length : existingChunks.length === 0)
-    && (existingPunct ? existingPunct.textContent : "") === punct
+    && existingPunctSig === punctSig
     && (!chunks || chunks.every((c, ix)=>{ const ins = existingChunks[ix].querySelectorAll(".slot-input"); return ins.length === c.to - c.from + 1 && +ins[0].getAttribute("data-idx") === c.from && +ins[ins.length - 1].getAttribute("data-idx") === c.to; }))
     && Array.prototype.every.call(existing, (el, i)=> +el.getAttribute("data-idx") === i && el.parentNode && el.parentNode.querySelector(".slot-mirror"));
   if(canPatch){
@@ -18279,23 +19950,35 @@ function renderSlots(shakeIdx){
     return;
   }
   /* 结构变了（换句词数不同/切语块模式等）才整段重建；重建后焦点回原词槽、光标回内容末尾 */
-  const spans = infos.map((info, i)=> `<span class="wslot"><span class="slotbox"><input class="${info.cls}" data-idx="${i}" type="text" value="${escapeHtml(info.t)}"${info.ghostPlaceholder ? ` placeholder="${escapeHtml(info.ghostPlaceholder)}"` : ""} style="width:${info.width}ch" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${i < words.length-1 ? "next" : "done"}" aria-label="第 ${i+1} 个词" /><span class="${info.mirrorCls}" aria-hidden="true">${info.mirrorHtml}</span></span></span>`);
+  const spans = infos.map((info, i)=> `<span class="wslot${punctAfter[i] ? " has-punct" : ""}"><span class="slotbox"><input class="${info.cls}" data-idx="${i}" type="text" value="${escapeHtml(info.t)}"${info.ghostPlaceholder ? ` placeholder="${escapeHtml(info.ghostPlaceholder)}"` : ""} style="width:${info.width}ch" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${i < words.length-1 ? "next" : "done"}" aria-label="第 ${i+1} 个词" /><span class="${info.mirrorCls}" aria-hidden="true">${info.mirrorHtml}</span></span>${punctAfter[i] ? `<span class="punct" aria-hidden="true">${punctAfter[i]}</span>` : ""}</span>`);
   const html = chunks
     ? chunks.map((c, ix)=> `<span class="${chunkCls(c, ix)}">${spans.slice(c.from, c.to + 1).join("")}</span>`).join("")
     : spans.join("");
-  slotsEl.innerHTML = html + (punct ? `<span class="punct">${punct}</span>` : "");
+  slotsEl.dataset.punctSig = punctSig;
+  slotsEl.innerHTML = html;
   if(activeIdx !== null && activeIdx < words.length) focusSlot(activeIdx);
 }
 function escapeHtml(x){ return x.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 /* ---------- 打字与判定 ---------- */
+/* 顶部日期：设备本地日期，短格式「12月12日」，悬停/长按标题带年份与星期 */
+function syncTopDate(){
+  const d = new Date(), el = $("stDate"); if(!el) return;
+  const txt = (d.getMonth()+1) + "月" + d.getDate() + "日";
+  if(el.textContent !== txt) el.textContent = txt;
+  const cell = $("stDateCell");
+  if(cell) cell.title = d.getFullYear() + "年" + txt + " " + ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+}
 function startTimer(){
   if(state.timerId) return;
   state.startAt = Date.now() - state.elapsed*1000;
   state.timerId = setInterval(()=>{
     state.elapsed = Math.floor((Date.now()-state.startAt)/1000);
     const m = String(Math.floor(state.elapsed/60)).padStart(2,"0"), ss = String(state.elapsed%60).padStart(2,"0");
-    $("stTime").textContent = m+":"+ss;
+    const tn = $("statTimeNum"); if(tn) tn.textContent = m+":"+ss;
+    const tt = $("stTime"); if(tt) tt.textContent = m+":"+ss;   /* 顶部计时与成绩页同源同步 */
+    syncTopDate();   /* 跨零点自动换日期 */
+    if(checkinRec && checkinRec.date !== todayKey()) updateStats();   /* 跨零点今日清零、累计不变 */
   }, 500);
 }
 /* 拼错时调用：每个词在每句里只记一次单词级错误；句子级错误每句每次练习只记一次 */
@@ -18469,7 +20152,7 @@ function checkComplete(auto){
     }
     /* 每日记录 + 星星（一次打对得一颗星）；doneIds 记下今天打完的句子，当天不再重复出 */
     const lg = state.log[todayKey()] || (state.log[todayKey()] = { done: 0, first: 0, wrongIds: [] });
-    lg.done++; state.totals.doneSent++;
+    lg.done++; state.totals.doneSent++; bumpCheckin();   // 今日/进度（累计）同步 +1，所有分类都计入
     lg.doneIds = lg.doneIds || []; if(!lg.doneIds.includes(s.id)) lg.doneIds.push(s.id);
     if(firstTry){ lg.first++; state.stars++; }
     if(state.pmode === "dict") $("zhText").textContent = s.zh;   // 听写模式：打对后显示中文对照
@@ -18506,6 +20189,7 @@ function submitCheck(){
 /* 结果记账：自适应排期统一在这里处理——到期复习打对则记忆强度大涨、间隔拉长；打错则强度大减、隔日重来 */
 function recordResult(ok, s, fromError){
   state.results.push(ok); if(state.results.length>40) state.results.shift();
+  bumpAcc100(ok);   // 每百对率记账：与原正确率同一判定点、同一口径，满 100 句结算一次
   const e = state.errors.get(s.id);
   if(ok){
     state.streak++;
@@ -18583,7 +20267,7 @@ function autoLevel(){
   const acc = recent.filter(Boolean).length / recent.length;
   if(acc >= 0.9 && state.level < 4){
     state.level++; state.results = [];
-    toast(`最近 20 句正确率 ${(acc*100).toFixed(0)}%，自动升到 L${state.level} · ${LVNAME[state.level]}`);
+    toast(`最近 20 句对率 ${(acc*100).toFixed(0)}%，自动升到 L${state.level} · ${LVNAME[state.level]}`);
     buildQueue(); return;
   }
   if(acc <= 0.55 && state.level > 1){
@@ -18599,32 +20283,37 @@ function updateAutoNote(recent){
   const sc = scopeInfo();
   if(sc.cat){
     /* 选了分类：这一行只认分类，不再把自适应等级写成「当前」——那正是选了初中还显示小学的根源 */
-    $("autoNote").textContent = `当前分类：${sc.label}（共 ${sc.count} 句）——顶部等级牌、进度、现在练的句子都按这个分类走。每个分类、每种练习方式（按打卡进度 / 随机 / 易错）的进度都单独保存，切到别的分类或方式再切回来，会接着上次的位置继续练。自动定级暂时让位，切回「全部分类」后恢复（自动等级现在是 L${state.level} · ${LVNAME[state.level]}，已检测 ${n}/20 句，满 20 句后按出错率自动升/降级）。`;
+    $("autoNote").textContent = `当前分类：${sc.label}（共 ${sc.count} 句）——三下拉、题目区句号、现在练的句子都按这个分类走。每个分类、每种练习方式（按打卡进度 / 随机 / 易错）的进度都单独保存，切到别的分类或方式再切回来，会接着上次的位置继续练。自动定级暂时让位，切回「全部分类」后恢复（自动等级现在是 L${state.level} · ${LVNAME[state.level]}，已检测 ${n}/20 句，满 20 句后按出错率自动升/降级）。`;
     return;
   }
   $("autoNote").textContent = n<20
     ? `自动定级：当前 L${state.level} · ${LVNAME[state.level]}。已检测 ${n}/20 句，满 20 句后按出错率自动升/降级。`
-    : `自动定级：当前 L${state.level} · ${LVNAME[state.level]}。最近 20 句正确率 ${acc}%，到 90% 以上升级，55% 以下降级巩固。`;
+    : `自动定级：当前 L${state.level} · ${LVNAME[state.level]}。最近 20 句对率 ${acc}%，到 90% 以上升级，55% 以下降级巩固。`;
 }
 function updateStats(){
   /* 顶部徽标、练习范围下拉的第一项、进度文案都跟 scopeInfo() 走：
      选了哪个分类就显示哪个分类的等级（如选初中显示「L2 · 初中」），没选才显示自适应等级 */
   const sc = scopeInfo();
-  $("lvlBadge").textContent = sc.label;
   const ms = $("modeSel");
   if(ms && ms.options && ms.options[0]) ms.options[0].textContent = sc.cat ? "按所选分类练" : "按当前等级练";
   const total = state.queue.length;
-  $("stProg").textContent = total? `${Math.min(state.qi+1,total)} / ${total}` : "0 / 0";
-  const r = state.results;
-  $("stAcc").textContent = r.length? Math.round(r.filter(Boolean).length/r.length*100)+"%" : "—";
-  $("stStreak").textContent = state.streak;
-  $("stErr").textContent = state.errors.size;
+  const _stStreak = $("stStreak"); if(_stStreak) _stStreak.textContent = state.streak;
+  const _stErr = $("stErr"); if(_stErr) _stErr.textContent = state.errors.size;
   const dueN = dueCount();
-  $("stDue").textContent = dueN;
-  $("stStars").textContent = state.stars;
-  $("stDays").textContent = streakDays() + " 天";
-  const lgT = state.log[todayKey()] || { done: 0 };
-  $("stGoal").textContent = `${lgT.done} / ${state.dailyGoal}`;
+  const _stDue = $("stDue"); if(_stDue) _stDue.textContent = dueN;
+  const ck = ensureCheckin();
+  /* 每百对率：只显示最近一个已结算百句的百分比；未满第一个 100 显示当前块进度 n/100，
+     新一块进行中不滚动更新（环由页尾脚本跟随 stAcc 文本同步：百分比按对率、n/100 按进度） */
+  const acc100 = ensureAcc100(ck), accLast = acc100.hist.length ? acc100.hist[acc100.hist.length - 1] : null;
+  const stAccEl = $("stAcc");
+  stAccEl.textContent = accLast !== null ? accLast + "%" : acc100.n + "/100";
+  stAccEl.classList.toggle("acc-pending", accLast === null);
+  const accCell = $("stAccCell");
+  if(accCell) accCell.title = accLast !== null
+    ? `每满 100 句结算一次。这是第 ${acc100.hist.length} 百的对率；当前第 ${acc100.hist.length + 1} 百已打 ${acc100.n}/100 句，满 100 后更新。`
+    : `每满 100 句结算一次对率。当前已打 ${acc100.n}/100 句，满 100 句后显示第一个对率。`;
+  $("stToday").textContent = ck.today;   // 今日：今天完成总数，次日清零，不带目标数
+  $("stTotal").textContent = ck.total;   // 进度：累计完成总数（所有分类合计）
   $("stSound").textContent = soundOn ? "开" : "关";
   $("errTabN").textContent = state.errors.size? `(${state.errors.size}${dueN? " · 到期 "+dueN : ""})` : "";
   $("favTabN").textContent = state.favs.size? `(${state.favs.size})` : "";
@@ -18854,22 +20543,34 @@ function renderVocab(filter){
     ? `「${state.vocabCat}」共 ${entries.length} 个词，查词命中 ${list.length} 个，已全部显示。点词卡听发音；词卡下面的例句来自句库原句，记词有语境。`
     : `「${state.vocabCat}」共 ${list.length} 个词，已全部显示，一个不少。点词卡听发音；词卡下面的例句来自句库原句，记词有语境。`;
 }
-/* ---------- 我的成绩：徽章 / 每日目标 / 弱项 / 历史 ---------- */
+/* ---------- 我的成绩：今日/累计完成 / 徽章 / 弱项 / 历史 ---------- */
 function renderStats(){
-  const acc = state.results.length ? Math.round(state.results.filter(Boolean).length / state.results.length * 100) : null;
+  const tm = String(Math.floor(state.elapsed/60)).padStart(2,"0") + ":" + String(state.elapsed%60).padStart(2,"0");
+  const tt0 = $("stTime"); if(tt0) tt0.textContent = tm;   /* 顶部计时与成绩页同源同步 */
+  const ck = ensureCheckin();
+  const acc100S = ensureAcc100(ck), accLastS = acc100S.hist.length ? acc100S.hist[acc100S.hist.length - 1] : null;
   const cards = [
-    [state.totals.doneSent, "累计练过的句子"], [state.stars, "⭐ 星星"],
+    [ck.today, "今日完成（明天清零）"], [ck.total, "累计完成（进度）"],
+    [state.stars, "⭐ 星星"],
     [streakDays() + " 天", "🔥 连续打卡"], [state.streak, "当前连对"],
-    [currentWPM() || "—", "⌨️ 打字速度 WPM"], [acc === null ? "—" : acc + "%", "最近 40 句正确率"],
+    [tm, "⏱️ 本次练习计时", "statTimeNum"], [currentWPM() || "—", "⌨️ 打字速度 WPM"],
+    [accLastS !== null ? accLastS + "%" : acc100S.n + "/100", accLastS !== null ? `每百对率（第 ${acc100S.hist.length} 百）` : "每百对率（未满 100 句）"],
+    [state.queue.length ? `${Math.min(state.qi+1, state.queue.length)} / ${state.queue.length}` : "0 / 0", "本轮进度（当前范围）"],
     [state.errors.size, "错题本句子"], [dueCount(), "今日到期复习"],
     [allWordSet().size, "全站不同单词"], [BANK.length, "题库句子"]
   ];
-  $("statGrid").innerHTML = cards.map(([n, l])=> `<div class="stat-card"><div class="num">${n}</div><div class="lab">${l}</div></div>`).join("");
+  $("statGrid").innerHTML = cards.map(([n, l, id])=> `<div class="stat-card"><div class="num"${id ? ` id="${id}"` : ""}>${n}</div><div class="lab">${l}</div></div>`).join("");
+  /* 每百对率历史：每一百句结算一次，打对句数/100；判定口径与原正确率一致——
+     整句一次打对计对，拼错进错题本、用过提示、交卷检查过都计不对 */
+  const accBox = $("acc100Box");
+  if(accBox){
+    const histChips = acc100S.hist.map((v, i)=> `<span class="weak-tag">第 ${i + 1} 百 · ${v}%</span>`).join("");
+    accBox.innerHTML =
+      `<div style="font-size:14.5px;color:var(--ink2)">每打满 100 句结算一次对率（一次打对的句数 ÷ 100）。拼错、用过提示或交卷检查过的句子计不对，订正打对不回补。顶部显示最近一个已结算百句的对率，新一块打满前不滚动更新。</div>` +
+      (histChips ? `<div class="weak-tags" style="margin-top:8px">${histChips}</div>` : "") +
+      `<div style="font-size:14.5px;color:var(--ink2);margin-top:8px">${acc100S.hist.length ? `当前第 ${acc100S.hist.length + 1} 百` : "第一个 100 句"}进行中：已打 ${acc100S.n}/100 句${acc100S.n ? `，其中一次打对 ${acc100S.ok} 句` : ""}，满 100 句结算${acc100S.hist.length ? "并更新顶部对率" : "后顶部显示对率"}。</div>`;
+  }
   $("badgeWall").innerHTML = BADGES.map(([id, ic, nm])=> `<div class="badge${state.badges.has(id) ? " got" : ""}"><div class="ic">${ic}</div><div class="nm">${nm}</div></div>`).join("");
-  $("goalSel").value = String(state.dailyGoal);
-  const lg = state.log[todayKey()] || { done: 0 };
-  $("goalTxt").textContent = `今天已练 ${lg.done} / ${state.dailyGoal} 句${lg.done >= state.dailyGoal ? "，目标达成 🎉" : ""}`;
-  $("goalBar").style.width = Math.min(100, Math.round(lg.done / state.dailyGoal * 100)) + "%";
   const letters = Object.entries(state.letterStats).sort((a,b)=> b[1] - a[1]).slice(0, 10);
   const words = weakWords().slice(0, 12);
   $("weakBox").innerHTML = (!letters.length && !words.length)
@@ -19008,6 +20709,7 @@ $("btnFav").addEventListener("click", ()=>{
   if(state.favs.has(s.id)){ state.favs.delete(s.id); toast("已取消收藏"); }
   else { state.favs.add(s.id); toast("已收藏"); }
   $("btnFav").textContent = state.favs.has(s.id) ? "★ 已收藏" : "☆ 收藏";
+  $("btnFav").classList.toggle("faved", state.favs.has(s.id));
   updateStats(); renderFavList();
 });
 $("btnRec").addEventListener("click", startSpeaking);
@@ -19101,7 +20803,6 @@ $("waySel").addEventListener("change", ()=>{
   state._restoredScope = false;
   saveState();
 });
-$("goalSel").addEventListener("change", ()=>{ state.dailyGoal = +$("goalSel").value || 20; saveState(); updateStats(); renderStats(); });
 $("btnWeak").addEventListener("click", ()=>{ $("modeSel").value = "weak"; switchTab("practice"); buildQueue(); });
 $("btnImport").addEventListener("click", doImport);
 /* ---------- 连听条三按钮：上一课 / 听当前课（下拉选模式，连听中点它停止）/ 下一课（长按选课） ---------- */
@@ -19148,7 +20849,7 @@ $("lessonPicker").addEventListener("click", e=>{
 /* ---------- 全 App 下拉统一玻璃选单：原生 <select> 的弹出菜单在 iOS/iPadOS 上
    是系统纯白面板 + 大号异体字，CSS 改不了，与液态玻璃界面完全脱节（Pad 真机反馈）。
    所以 11 个下拉（顶部三下拉 分类/练习范围/练习方式 + 设置内 背景颜色/场景/合成音色/
-   设备声音/设备音风格/按键音 + 每日目标 + 导入分类）点开时一律拦下系统菜单，
+   设备声音/设备音风格/按键音 + 导入分类）点开时一律拦下系统菜单，
    改开贴着下拉框的玻璃选单（材质/字体见样式层「下拉选单统一层」）：默认向下展开，
    底部空间不够（设置面板靠下、键盘弹起）自动向上翻；长列表在选单内滚动；
    选单挪到 body 层 fixed 定位，层级压过底部导航与打字横线，展开不顶动布局。
@@ -19234,7 +20935,7 @@ function closeSelPicker(refocus, keepGuard){
     if(refocus){ try{ sel.focus({ preventScroll: true }); }catch(e){ sel.focus(); } }
   }
 }
-["catSel","modeSel","waySel","themeSel","sceneSel","edgeVoiceSel","voicePick","devStyleSel","keySoundSel","goalSel","impCat"].forEach(id=>{
+["catSel","modeSel","waySel","themeSel","sceneSel","edgeVoiceSel","voicePick","devStyleSel","keySoundSel","impCat"].forEach(id=>{
   const el = $(id); if(!el) return;
   el.setAttribute("aria-haspopup", "listbox");
   el.setAttribute("aria-expanded", "false");
@@ -19383,7 +21084,7 @@ function buildThemeSelect(){
 
 /* ---------- 初始化 ---------- */
 (function init(){
-  loadState();
+  loadState(); state._loaded = true;   // 每百对率播种要等存档读完才准（见 ensureAcc100）
   buildThemeSelect();
   applyTheme(state.settings.theme || "");
   if(state.settings.engine !== "device") state.settings.engine = "auto";   // 旧版「在线女声」设置并入自然优先
@@ -19396,7 +21097,6 @@ function buildThemeSelect(){
   if(state.savedWay && ["order","random","error"].includes(state.savedWay)) $("waySel").value = state.savedWay;   // 练习方式也回到上次那一档
   $("impCat").innerHTML = CATS.map(x=> `<option>${x}</option>`).join("");
   $("impCat").value = "日常口语";
-  $("goalSel").value = String(state.dailyGoal);
   if(!soundOn){
     $("btnSound").textContent = "按键音：关";
     $("btnSound").classList.remove("on");
@@ -19417,6 +21117,8 @@ function buildThemeSelect(){
   if(dsSel){ dsSel.value = DEV_STYLES[state.settings.devStyle] ? state.settings.devStyle : "std"; state.settings.devStyle = dsSel.value; }
   populateVoicePick();
   buildQueue();
+  syncTopDate();
+  startTimer();   /* 本次练习计时从打开页面起走，顶部与成绩页同步显示 */
   state._restoredScope = false;   // 打开页面时恢复进度是静默的，不弹「接着练」提示
   renderErrList(); renderFavList(); renderVocabCats();
   updateVoiceNote();
@@ -19431,14 +21133,14 @@ function buildThemeSelect(){
 </nav>
 <script>
 (function(){
-  /* 环形进度：数值跟随顶栏「正确率」，和参考图一样一眼看到完成度 */
-  var ring=document.getElementById("accRing"), rt=document.getElementById("accRingTxt"), acc=document.getElementById("stAcc");
+  /* 环形进度：数值跟随顶栏「每百对率」，和参考图一样一眼看到完成度 */
+  var ring=document.getElementById("accRing"), acc=document.getElementById("stAcc");
   function syncRing(){
-    if(!ring||!acc||!rt) return;
-    var m=/(\d+)\s*%/.exec(acc.textContent||"");
-    var p=m?Math.min(100,parseInt(m[1],10)):null;
-    rt.textContent=(p===null?"—":p+"%");
-    ring.style.background="conic-gradient(#087F59 "+((p||0)*3.6)+"deg, rgba(30,50,40,.10) 0deg)";
+    if(!ring||!acc) return;
+    var t=acc.textContent||"";
+    var m=/(\d+)\s*%/.exec(t), prog=/(\d+)\s*\/\s*100/.exec(t);
+    var p=m?Math.min(100,parseInt(m[1],10)):(prog?Math.min(100,parseInt(prog[1],10)):null);   /* 已结算显示对率；未满 100 显示当前块进度 */
+    ring.style.background="conic-gradient(var(--accent) "+((p||0)*3.6)+"deg, color-mix(in srgb, var(--ink) 10%, transparent) 0deg)";
   }
   if(acc&&window.MutationObserver){ new MutationObserver(syncRing).observe(acc,{childList:true,characterData:true,subtree:true}); }
   syncRing();
@@ -19651,7 +21353,7 @@ function buildThemeSelect(){
   <button type="button" class="ep-mi" data-act="help" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4"/><path d="M12 17.2h.01"/></svg>帮助与反馈<span class="chev">›</span></button>
   <button type="button" class="ep-mi" data-act="about" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.2"/><path d="M12 7.6h.01"/></svg>关于我们<span class="chev">›</span></button>
   <div class="ep-sep"></div>
-  <button type="button" class="ep-mi danger" id="gearAuthItem" data-act="auth" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span id="gearAuthTxt">登录</span></button>
+  <button type="button" class="ep-mi" id="gearAuthItem" data-act="auth" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span id="gearAuthTxt">登录</span></button>
 </div>
 
 <!-- ======= 用户菜单（已登录点头像） ======= -->
@@ -19870,7 +21572,7 @@ function buildThemeSelect(){
 品牌栏 / 设置中心 / 登录（参考图改版新增层）
 ------------------------------------------------------------
 设置中心：现有设置控件（背景颜色 / 场景筛选·搜句子 / 声音
-设置 / 每日目标）原样搬入六组，id 与事件绑定不变，自动
+设置）原样搬入六组，id 与事件绑定不变，自动
 保存逻辑不变；其余行是真实功能的入口（代理点击原按钮）。
 登录：当前是静态单文件、没有后端，微信 / 短信 / 邮箱的
 真实验证接不了。前端流程完整可交互演示（校验、倒计时、
@@ -19919,9 +21621,11 @@ if(acc) localStorage.setItem(AUTH_KEY, JSON.stringify(acc));
 else localStorage.removeItem(AUTH_KEY);
 }catch(e){}
 renderAccount();
+if(typeof window.__epCheckinRefresh === "function") window.__epCheckinRefresh();
 }
 function renderAccount(){
 var btn = $("btnAccount"), init = $("avatarInit");
+$("gearAuthItem").classList.toggle("danger", !!account);
 if(account){
 btn.classList.add("logged");
 init.textContent = (account.name || "用").slice(0, 1).toUpperCase();
@@ -20025,25 +21729,7 @@ $("typingMount").appendChild(row);
 if(note && note.classList.contains("vnote")) $("typingMount").appendChild(note);
 }
 }
-/* 每日目标从「我的成绩」挪到练习设置（原地留一行指引） */
-var goalSel = $("goalSel");
-if(goalSel){
-var goalRow = goalSel.closest(".goal-row");
-var heading = goalRow? goalRow.previousElementSibling: null;
-var bar = goalRow? goalRow.nextElementSibling: null;
-var mount = $("practiceMount");
-var anchor = mount.firstChild;
-if(heading && heading.classList.contains("sec-title")){
-var tip = document.createElement("p");
-tip.className = "srs-note";
-tip.textContent = "每日目标在右上角齿轮 → 学习设置里调整。";
-heading.parentNode.insertBefore(tip, heading);
-heading.style.fontSize = "15px";
-mount.insertBefore(heading, anchor);
-}
-if(goalRow) mount.insertBefore(goalRow, anchor);
-if(bar && bar.classList.contains("prog")) mount.insertBefore(bar, anchor);
-}
+/* 每日目标已取消：今日只数今天打了多少、爱打多少打多少，设置中心不再有每日目标选择项 */
 })();
 
 function openSettings(group){
@@ -20079,8 +21765,8 @@ var bs = $("btnSound");
 if(bs) $("proxyKeySound").textContent = bs.textContent;
 var ft = $("fsBtnTxt");
 if(ft) $("proxyFs").textContent = ft.textContent;
-var due = $("stDue");
-if(due) $("dueCountTxt").textContent = "到期 " + due.textContent + " 句（错题 + 排期复习）";
+var dueEl = $("dueCountTxt");
+if(dueEl && typeof dueCount === "function") dueEl.textContent = "到期 " + dueCount() + " 句（错题 + 排期复习）";
 renderAccount();
 }
 if(window.MutationObserver){
