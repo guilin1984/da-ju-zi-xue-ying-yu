@@ -2422,8 +2422,19 @@ input.slot.part-bad{ caret-color:var(--err); }
    在键盘上方同屏完整可见。打字区是唯一弹性区：长句放不下时
    只在打字区内部滚动，题目与按钮永远不被裁。键盘收起移除
    类名，满屏布局与滚动位置原样恢复。元素顺序/文案/玻璃材质
-   与全部功能不动；桌面与横屏不进此模式（脚本按宽度把关）。
+   与全部功能不动。
+   【2026-12-12 真机修复】iPad 竖屏（820 宽）曾被旧判定
+   （<=820）误纳入紧凑模式，键盘收起后又没可靠退出，只剩
+   题目+巨大空输入框、按钮全被顶出屏外。现在紧凑模式只限
+   手机宽度（<700px）：脚本按宽度把关，本层全部规则再用
+   媒体查询兜底——iPad/桌面即使类名残留也不受影响，键盘
+   弹起靠页面自然布局（Pad 屏幕够高）。手机上退出三路并行：
+   词槽 blur、visualViewport 高度恢复、紧凑期间定时复检，
+   另有输入框右上角「完成」小钮与点题目区以外空白退出；
+   进出 220ms 缓动过渡，恢复全貌不跳变。判定与开关在页尾
+   脚本（键盘紧凑模式模块）。
    ============================================================ */
+@media (max-width:699px){
 html.kb-compact .topbar,
 html.kb-compact .toolbar.slim,
 html.kb-compact .pmode-row,
@@ -2464,7 +2475,52 @@ html.kb-compact .toast{ bottom:auto; top:calc(var(--kb-top,0px) + 12px); }
 html.kb-compact .card{ overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 html.kb-compact .card > *{ flex:none; }
 html.kb-compact .card > .type-stage{ flex:1 0 auto; min-height:min-content; }
-html.kb-compact .slots{ max-height:calc(var(--kb-vh,100dvh) * 0.40); }
+/* 输入框高度封顶（不再撑成巨大空框）：题目+输入+三按钮同屏，
+   长句只在框内滚动 */
+html.kb-compact .slots{ max-height:min(calc(var(--kb-vh,100dvh) * 0.36),230px); }
+/* 「完成」退出入口：紧凑模式时浮在输入框右上角的小号玻璃钮，
+   点它收键盘+恢复全貌；平时不占位、不显示（见下方基线规则） */
+html.kb-compact .kb-done-row{
+  display:flex; justify-content:flex-end; height:0;
+  position:relative; z-index:6; margin-bottom:-6px;
+}
+.kb-done{
+  transform:translateY(8px); margin-right:8px;
+  min-height:34px; padding:5px 15px; border-radius:999px;
+  font:inherit; font-size:13px; font-weight:600; color:var(--accent);
+  background:var(--glass-bg-strong);
+  -webkit-backdrop-filter:blur(16px) saturate(180%); backdrop-filter:blur(16px) saturate(180%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-inset), var(--glass-shadow-sm);
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.kb-done:active{ transform:translateY(8px) scale(.95); }
+.kb-done:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+/* 进出过渡：脚本在切换瞬间加 .kb-anim（约 280ms 后移除），
+   容器高度/位移、卡片内边距、题号、输入框高度一起缓动，
+   恢复全貌不跳变；被隐藏的顶部区块在 .kb-restoring 期间
+   淡入滑回。平时不挂 transition，键盘动画跟随不拖尾。 */
+html.kb-anim .wrap{ transition:height .22s ease, transform .22s ease; }
+html.kb-anim .card{ transition:padding .22s ease, gap .22s ease; }
+html.kb-anim .zh{ transition:font-size .22s ease; }
+html.kb-anim .slots{ transition:max-height .22s ease, min-height .22s ease; }
+@keyframes kb-fade-in{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+html.kb-restoring .brandbar,
+html.kb-restoring .topbar,
+html.kb-restoring .toolbar.slim,
+html.kb-restoring .pmode-row{ animation:kb-fade-in .22s ease both; }
+html.kb-restoring .morefunc,
+html.kb-restoring .dock{ animation:kb-fade-in .22s ease both; }
+@media (prefers-reduced-motion: reduce){
+  html.kb-anim .wrap, html.kb-anim .card,
+  html.kb-anim .zh, html.kb-anim .slots{ transition:none; }
+  html.kb-restoring .brandbar, html.kb-restoring .topbar,
+  html.kb-restoring .toolbar.slim, html.kb-restoring .pmode-row,
+  html.kb-restoring .morefunc, html.kb-restoring .dock{ animation:none; }
+}
+}/* /@media (max-width:699px) 键盘紧凑模式层 */
+/* 「完成」钮基线：非紧凑模式（及 iPad/桌面）永不显示、不占位 */
+.kb-done-row{ display:none; }
 /* 连听下拉菜单向上展开时要盖住打字横线（第一项「当前单课」曾被横线压住点不了） */
 .listen-bar{ position:relative; z-index:80; }
 </style>
@@ -2647,7 +2703,7 @@ html:-webkit-full-screen{ background:var(--bg); }
   color:var(--accent-ink); border-color:transparent; }
 .icon-btn.logged .avatar-init{ display:block; }
 .icon-btn.logged .avatar-ic{ display:none; }
-html.kb-compact .brandbar{ display:none !important; }
+@media (max-width:699px){ html.kb-compact .brandbar{ display:none !important; } }
 @media (max-width:560px){
   .brandbar{ gap:10px; }
   .brand-logo{ width:40px; height:40px; border-radius:10px; }
@@ -4439,6 +4495,38 @@ input.slot{
   .srow-one .stat.todaycell b,.srow-one .stat.progcell b{ font-size:11px; }
 }
 </style>
+<style>
+/* 按钮英文+快捷键副行：中文名下方一行小号英文（有快捷键的带上），
+   字号小两档、颜色取按钮字色的 52% 明显变暗，不抢中文；
+   提示钮加宽到放得下「Hint · Shift+Space」，按钮高度微增。 */
+.navrow .navbtn,.ana-toggle-row .btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.btn-main{ display:flex; align-items:center; justify-content:center; gap:4px; line-height:1.18; white-space:nowrap; }
+.btn-sub{
+  display:block; margin-top:1px; font-size:10px; font-weight:500;
+  letter-spacing:.03em; line-height:1.15; white-space:nowrap;
+  color:color-mix(in srgb, currentColor 52%, transparent);
+}
+.navrow .navbtn{ min-height:54px; padding:5px 6px; }
+.navrow .navbtn.hintbtn{ flex:.88; min-height:54px; }
+.ana-toggle-row .btn{ min-height:52px; padding:5px 2px; }
+@media (max-width:640px){
+  .btn-sub{ font-size:9.5px; letter-spacing:.01em; }
+  .navrow .navbtn,.navrow .navbtn.hintbtn{ min-height:52px; }
+  .ana-toggle-row .btn{ min-height:50px; }
+}
+@media (max-width:699px){
+html.kb-compact .btn-sub{ font-size:9px; }
+html.kb-compact .navrow .navbtn,html.kb-compact .navrow .navbtn.hintbtn{ min-height:48px; }
+html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .btn-sub{ font-size:9px; }
+  .navrow .navbtn,.navrow .navbtn.hintbtn{ min-height:46px; }
+  .ana-toggle-row .btn{ min-height:42px; }
+}
+</style>
 </head>
 <body>
 <div id="djz-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#cdeee4,#f7e3c3 55%,#e3dcf5);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
@@ -4577,18 +4665,21 @@ input.slot{
           <div class="lc-zh" id="listenCaptionZh"></div>
         </div>
         <div class="chunk-info" id="chunkInfo"></div>
+        <!-- 键盘紧凑模式（仅手机宽度）的退出入口：浮在输入框右上角的小号「完成」玻璃钮，
+             点它收键盘并恢复全貌；非紧凑模式不显示、不占位 -->
+        <div class="kb-done-row"><button type="button" class="kb-done" id="kbDone" aria-label="完成打字，收起键盘并恢复全貌">完成</button></div>
         <div class="slots" id="slots"></div>
       </div>
       <div class="navrow">
-        <button class="btn navbtn" id="btnPrev" type="button">‹ 上一句</button>
-        <button class="btn navbtn hintbtn" id="btnHint" type="button">提示 <kbd>Shift+空格</kbd></button>
-        <button class="btn navbtn primary" id="btnNext" type="button">下一句 › <kbd>Enter</kbd></button>
+        <button class="btn navbtn" id="btnPrev" type="button"><span class="btn-main">‹ 上一句</span><span class="btn-sub">Previous</span></button>
+        <button class="btn navbtn hintbtn" id="btnHint" type="button"><span class="btn-main">提示</span><span class="btn-sub">Hint · Shift+Space</span></button>
+        <button class="btn navbtn primary" id="btnNext" type="button"><span class="btn-main">下一句 ›</span><span class="btn-sub">Next · Enter</span></button>
       </div>
       <div class="ana-toggle-row">
-        <button class="btn ana-btn" id="btnAna" type="button" aria-expanded="false" aria-label="句子分析（不会时点开看）" title="句子分析（不会时点开看）">句子分析 ▾</button>
-        <button class="btn primary" id="btnSpeak" type="button" title="听语音（Ctrl+P）"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> 听语音</button>
-        <button class="btn" id="btnSlow" type="button"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg> 慢速读</button>
-        <button class="btn" id="btnFav" type="button" title="收藏（Ctrl+U）">☆ 收藏</button>
+        <button class="btn ana-btn" id="btnAna" type="button" aria-expanded="false" aria-label="句子分析（不会时点开看）" title="句子分析（不会时点开看）"><span class="btn-main" id="btnAnaLabel">句子分析 ▾</span><span class="btn-sub">Analysis</span></button>
+        <button class="btn primary" id="btnSpeak" type="button" title="听语音（Ctrl+P）"><span class="btn-main"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>听语音</span><span class="btn-sub">Listen</span></button>
+        <button class="btn" id="btnSlow" type="button"><span class="btn-main"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>慢速读</span><span class="btn-sub">Slow</span></button>
+        <button class="btn" id="btnFav" type="button" title="收藏（Ctrl+U）"><span class="btn-main" id="btnFavLabel">☆ 收藏</span><span class="btn-sub">Save</span></button>
       </div>
       <!-- ======= 连听条：只在「每日一练」里显示——横排三个按钮：
            上一课 / 听当前课（下拉选：当前单课·顺序所有·当前循环·随机循环，连听中点它停止）/ 下一课（长按选课） ======= -->
@@ -19765,7 +19856,7 @@ function loadCurrent(){
   updateSongBar(s);   // 歌词区只在「经典英文歌」显示：换歌换歌词、歌词高亮跟到当前句
   $("mLevel").textContent = "L" + s.lv + " · " + LVNAME[s.lv];
   /* 顶部「进度」是累计完成总数（updateStats 写），当前分类第几句只在成绩页「本轮进度」看 */
-  $("btnFav").textContent = state.favs.has(s.id) ? "★ 已收藏" : "☆ 收藏";
+  $("btnFavLabel").textContent = state.favs.has(s.id) ? "★ 已收藏" : "☆ 收藏";
   $("btnFav").classList.toggle("faved", state.favs.has(s.id));
   renderSlots(); updateStats(); renderVoiceBadge(); renderAnalysis();
   /* 预取这一句的合成音兜底音频（已缓存则秒回）：真人录音没收录这句时点开就响，不用现连现等；预取不改变标识，实际播出哪个仍以播放结果为准 */
@@ -20405,7 +20496,7 @@ function renderAnalysis(){
   const btn = $("btnAna");
   if(btn){
     btn.setAttribute("aria-expanded", state.anaOpen ? "true" : "false");
-    btn.textContent = state.anaOpen ? "句子分析 ▴" : "句子分析 ▾";
+    var anaLbl = $("btnAnaLabel"); if(anaLbl) anaLbl.textContent = state.anaOpen ? "句子分析 ▴" : "句子分析 ▾";
   }
   const s = state.current;
   if(!state.anaOpen || !s){ box.className = "analysis"; box.innerHTML = ""; return; }
@@ -20708,7 +20799,7 @@ $("btnFav").addEventListener("click", ()=>{
   const s = state.current; if(!s) return;
   if(state.favs.has(s.id)){ state.favs.delete(s.id); toast("已取消收藏"); }
   else { state.favs.add(s.id); toast("已收藏"); }
-  $("btnFav").textContent = state.favs.has(s.id) ? "★ 已收藏" : "☆ 收藏";
+  $("btnFavLabel").textContent = state.favs.has(s.id) ? "★ 已收藏" : "☆ 收藏";
   $("btnFav").classList.toggle("faved", state.favs.has(s.id));
   updateStats(); renderFavList();
 });
@@ -21159,23 +21250,45 @@ function buildThemeSelect(){
 
 <script>
 (function(){
-  /* ===== 键盘紧凑模式 =====
-     真机问题：iPhone 键盘弹起时布局视口高度不变、visualViewport
-     变矮并平移，满屏容器被整体上推，中文题目滚出屏幕上方，
-     fixed 的底部导航浮在中段压住按钮。
-     修法：visualViewport 明显变矮（>120px，地址栏伸缩不会误触）
-     或矮视口下词槽聚焦时，给 <html> 加 .kb-compact（样式见
-     head 末层）：容器高度 = visualViewport 高度、跟随 offsetTop，
-     隐藏顶栏/下拉/练习模式/更多功能/dock，题目+打字区+三按钮
-     同屏；键盘收起（视口恢复）移除类名并还原滚动位置。
-     只在练习页、视口宽度 <=820px（手机/平板竖屏）时启用，
-     桌面与手机横屏不受影响。 */
+  /* ===== 键盘紧凑模式（仅手机宽度） =====
+     真机问题一（iPhone）：键盘弹起时布局视口高度不变、
+     visualViewport 变矮并平移，满屏容器被整体上推，中文题目
+     滚出屏幕上方，fixed 的底部导航浮在中段压住按钮。
+     真机问题二（iPad，2026-12-12 截图）：旧判定宽度 <=820 把
+     iPad 竖屏（820 宽）也纳入紧凑模式，键盘收起后退出判定
+     没触发（只靠 visualViewport resize + 一次 focusout 复检，
+     事件漏发或基准高度被污染就卡住），只剩题目+巨大空输入
+     框、按钮全被顶出屏外，退不出来、显示不了全部。
+     修法：
+     1) 只在手机宽度（<700px）启用；iPad/桌面永不进入，键盘
+        弹起靠页面自然布局（Pad 屏幕够高）。样式层另有媒体
+        查询兜底，类名残留也不影响 iPad/桌面。
+     2) 手机上退出三路并行：词槽 blur（给卡内按钮回焦留
+        180ms 宽限）、visualViewport 高度恢复到接近进入前
+        基准、紧凑期间每 200ms 定时复检兜底——任何路径键盘
+        收起后 300ms 内恢复全貌，不依赖单个事件是否漏发。
+     3) 明确退出入口：输入框右上角小号「完成」玻璃钮（点它
+        收键盘+恢复全貌）；点题目区以外空白处同样退出。
+     4) 进出加 220ms 缓动过渡（.kb-anim/.kb-restoring，样式
+        见 head 紧凑模式层），恢复全貌不跳变、不突兀。
+     5) 紧凑时输入框高度封顶，题目+输入+三按钮同屏。
+     进入还要求词槽正聚焦：别的输入框（登录/设置）弹键盘
+     不会把练习页切成紧凑模式。 */
   var root = document.documentElement;
   var wrap = document.querySelector(".wrap");
   var vv = window.visualViewport || null;
+  var MAX_W = 699;
   var baseline = vv ? vv.height : window.innerHeight;
+  var baselineW = vv ? vv.width : window.innerWidth;
   var compact = false, savedScroll = 0;
+  var enterBaseline = 0, enterH = 0;
+  var watchdog = null, blurTimer = null, animTimer = null, restoreTimer = null;
+  var suppressBlurUntil = 0;
 
+  function phoneWidth(){
+    var w = vv ? vv.width : window.innerWidth;
+    return w <= MAX_W && window.innerWidth <= MAX_W;
+  }
   function practiceShown(){
     var p = document.getElementById("panel-practice");
     return !!(p && p.classList.contains("show"));
@@ -21203,50 +21316,131 @@ function buildThemeSelect(){
     if(er.top < sr.top + 4) slots.scrollTop -= (sr.top + 4 - er.top);
     else if(er.bottom > sr.bottom - 4) slots.scrollTop += (er.bottom - (sr.bottom - 4));
   }
+  function animate(){
+    root.classList.add("kb-anim");
+    clearTimeout(animTimer);
+    animTimer = setTimeout(function(){ root.classList.remove("kb-anim"); }, 280);
+  }
   function enter(){
-    if(compact) return;
+    if(compact || !phoneWidth()) return;
     compact = true;
+    enterBaseline = baseline;
+    enterH = vv ? vv.height : window.innerHeight;
     savedScroll = wrap ? wrap.scrollTop : 0;
+    animate();
     setVars();
     root.classList.add("kb-compact");
     if(wrap) wrap.scrollTop = 0;
+    /* 兜底复检：键盘收起的事件万一漏发，200ms 内也能恢复 */
+    clearInterval(watchdog);
+    watchdog = setInterval(evaluate, 200);
     if(window.requestAnimationFrame) requestAnimationFrame(ensureSlotVisible);
   }
   function exit(){
     if(!compact) return;
     compact = false;
+    clearInterval(watchdog); watchdog = null;
+    clearTimeout(blurTimer);
+    animate();
     root.classList.remove("kb-compact");
+    root.classList.add("kb-restoring");
+    clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(function(){ root.classList.remove("kb-restoring"); }, 260);
     root.style.removeProperty("--kb-vh");
     root.style.removeProperty("--kb-top");
     if(wrap) wrap.scrollTop = savedScroll;
   }
+  /* 「完成」钮 / 点空白：收键盘 + 立即恢复全貌 */
+  function dismiss(){
+    var ae = document.activeElement;
+    if(ae && ae.blur) ae.blur();
+    exit();
+  }
   function evaluate(){
-    if(!vv) return;
-    var h = vv.height;
-    if(!compact && h > baseline) baseline = h;
-    var narrow = vv.width <= 820;
+    if(!vv){ if(compact) exit(); return; }
+    var h = vv.height, w = vv.width;
+    if(!compact && !slotFocused()){
+      /* 基准高度只在没聚焦、没进紧凑时校准：宽度变了（旋转/
+         分屏）按新宽度重取；同宽度只涨不跌（地址栏伸缩不
+         误判，键盘高度绝不写进基准） */
+      if(w !== baselineW){ baseline = h; baselineW = w; }
+      else if(h > baseline) baseline = h;
+    }
+    if(!phoneWidth() || !practiceShown()){
+      if(compact) exit();
+      return;
+    }
     var shrunk = (baseline - h > 120) || (window.innerHeight - h > 120);
-    var shortFocused = slotFocused() && h <= 620 && vv.width <= h + 40;
+    var shortFocused = slotFocused() && h <= 620 && w <= h + 40;
     if(!compact){
-      if(narrow && practiceShown() && (shrunk || shortFocused)) enter();
+      if(slotFocused() && (shrunk || shortFocused)) enter();
     }else{
       setVars();
-      if(!narrow || !practiceShown() || (!shrunk && !shortFocused)) exit();
+      /* 高度恢复到接近进入前基准 = 键盘已收起（哪怕词槽还
+         聚焦，如点了键盘上的收起键），立即退出。进入时基准
+         本就接近当前高度（基准被污染）则不走这条，靠下面
+         的 shrunk/shortFocused 判定，避免刚进就退的闪烁。 */
+      var recovered = (enterBaseline - enterH > 120) && h >= enterBaseline - 60;
+      if(recovered || (!shrunk && !shortFocused)) exit();
     }
   }
   if(vv){
     vv.addEventListener("resize", evaluate);
-    vv.addEventListener("scroll", function(){ if(compact) setVars(); });
+    vv.addEventListener("scroll", function(){ if(compact){ setVars(); evaluate(); } });
   }
+  window.addEventListener("resize", evaluate);
   document.addEventListener("focusin", function(e){
     if(e.target && e.target.classList && e.target.classList.contains("slot-input")){
+      /* 键盘动画约 300ms：分段复检，弹起途中/弹完都能进入，
+         不单靠 visualViewport resize 是否漏发 */
       setTimeout(evaluate, 60);
+      setTimeout(evaluate, 380);
+      setTimeout(evaluate, 750);
       if(compact && window.requestAnimationFrame) requestAnimationFrame(ensureSlotVisible);
     }
   });
-  document.addEventListener("focusout", function(){ setTimeout(evaluate, 150); });
+  document.addEventListener("focusout", function(e){
+    if(!compact) return;
+    var t = e.target;
+    if(!(t && t.classList && t.classList.contains("slot-input"))) return;
+    var rt = e.relatedTarget;
+    if(rt && rt.classList && rt.classList.contains("slot-input")) return; /* 词槽间跳词，不退出 */
+    clearTimeout(blurTimer);
+    blurTimer = setTimeout(function check(){
+      if(!compact || slotFocused()) return; /* 已被提示/下一句等逻辑送回词槽，留在紧凑模式 */
+      if(Date.now() < suppressBlurUntil){
+        /* 刚点了卡内按钮、它还没决定是否回焦：再等一档，
+           键盘真收起时 visualViewport 恢复/复检会先退出 */
+        blurTimer = setTimeout(check, 420);
+        return;
+      }
+      exit();
+    }, 180);
+  });
+  /* 点卡内按钮（提示/下一句/听语音…）先记一笔，给 blur 退出
+     留宽限，免得按钮逻辑回焦前布局先跳走 */
+  document.addEventListener("pointerdown", function(e){
+    if(!compact) return;
+    var t = e.target;
+    if(t && t.closest && t.closest("button,select,input,a")) suppressBlurUntil = Date.now() + 700;
+  }, true);
+  /* 点题目区以外空白处：收键盘恢复全貌。用 click 而非
+     pointerdown，滚动手势不会误触发；按钮/下拉/浮层/题目区
+     内部的点按不算空白。 */
+  document.addEventListener("click", function(e){
+    if(!compact) return;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest(".type-stage,button,select,input,a,.dock,.ep-menu,.ep-sheet,.sel-picker,.lesson-picker,.listen-menu,.wordpop")) return;
+    if(wrap && wrap.contains(t)) dismiss();
+  });
+  var doneBtn = document.getElementById("kbDone");
+  if(doneBtn) doneBtn.addEventListener("click", dismiss);
   window.addEventListener("orientationchange", function(){
-    setTimeout(function(){ baseline = vv ? vv.height : window.innerHeight; evaluate(); }, 350);
+    setTimeout(function(){
+      if(!compact && !slotFocused() && vv){ baseline = vv.height; baselineW = vv.width; }
+      evaluate();
+    }, 350);
   });
 })();
 </script>
