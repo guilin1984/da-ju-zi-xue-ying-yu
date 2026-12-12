@@ -4527,6 +4527,178 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
   .ana-toggle-row .btn{ min-height:42px; }
 }
 </style>
+<style>
+/* ============================================================
+   输入框自适应高度层（用户采纳的五条，只加新层）：
+   1) 输入框不再弹性撑满剩余高度：短句只留一到两行横线 +
+      呼吸感，长句换行框跟着增高，封顶约视口高 38%，超出
+      只在框内滚动；省下的高度由题目组（中文+标签+输入框）
+      在打字区内整体居中吸收，不留大空洞、不重叠。
+   2) 当前词保持可见：页尾脚本在跳词/输入时把光标行平滑
+      滚进框内可见区（手机紧凑模式同样），只动框内滚动。
+   3) 输入框右下角小字弱化「已输入 x/y 词」，实时更新；
+      与紧凑模式右上角「完成」钮分处两角，不冲突。
+   4) 提示按钮强化：浅蓝底 + 蓝描边，与上一句拉开层级，
+      仍弱于下一句实心主按钮。
+   5) 按钮英文小字灰深半档（52%→64%），手机更好读，
+      仍明显弱于中文。四按钮与主按钮同档。
+   每百对率名称口径、首字母、语块间距均不改。
+   ============================================================ */
+
+/* ---------- 1) 自适应高度 + 题目组居中 ---------- */
+.card > .type-stage{
+  justify-content:center;
+  justify-content:safe center;
+}
+.slots-wrap{ position:relative; flex:none; }
+.slots{
+  flex:none;
+  height:auto;
+  min-height:104px;
+  max-height:min(38dvh,400px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  align-content:flex-start;
+  align-content:safe center;
+  padding-bottom:34px; /* 右下角进度小字的预留带，末行不被压 */
+}
+@media (max-width:640px){
+  .slots{ min-height:92px; padding-bottom:32px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .slots{ min-height:76px; max-height:min(38dvh,220px); padding-bottom:30px; }
+}
+/* 手机紧凑模式：框同样随句高走，封顶沿用键盘上方高度的
+   36%（上限 230px），题目组居中，按钮仍贴键盘上方 */
+@media (max-width:699px){
+  html.kb-compact .card > .type-stage{
+    justify-content:center;
+    justify-content:safe center;
+  }
+  html.kb-compact .slots{
+    flex:none;
+    min-height:84px;
+    max-height:min(calc(var(--kb-vh,100dvh) * 0.36),230px);
+    padding-bottom:30px;
+  }
+}
+
+/* ---------- 3) 已输入进度：右下角小字弱化 ---------- */
+.word-progress{
+  position:absolute; right:12px; bottom:8px; z-index:5;
+  pointer-events:none;
+  font-size:11.5px; font-weight:500; line-height:1.3;
+  letter-spacing:.02em; font-variant-numeric:tabular-nums;
+  color:color-mix(in srgb, var(--ink2) 82%, transparent);
+  background:color-mix(in srgb, var(--stage) 84%, transparent);
+  padding:2px 8px; border-radius:999px;
+  white-space:nowrap;
+}
+.word-progress:empty{ display:none; }
+.type-stage.listening .word-progress{ visibility:hidden; }
+
+/* ---------- 4) 提示按钮强化：浅蓝底 + 蓝描边 ---------- */
+.navrow .navbtn.hintbtn{
+  color:color-mix(in srgb, var(--accent) 84%, var(--ink)) !important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    color-mix(in srgb, var(--accent) 9%, transparent)) !important;
+  border:1.5px solid color-mix(in srgb, var(--accent) 46%, transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),
+    0 4px 14px color-mix(in srgb, var(--accent) 14%, transparent) !important;
+}
+@media (hover:hover){
+  .navrow .navbtn.hintbtn:hover{
+    background:linear-gradient(155deg,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      color-mix(in srgb, var(--accent) 13%, transparent)) !important;
+    border-color:color-mix(in srgb, var(--accent) 58%, transparent) !important;
+  }
+}
+
+/* ---------- 5) 英文小字灰深半档 ---------- */
+.btn-sub{ color:color-mix(in srgb, currentColor 64%, transparent); }
+</style>
+<style>
+/* ============================================================
+   四处小修层（用户批准，只加新层 + 词槽宽公式）：
+   1) 换行：词槽宽改按字母实际宽估算（见 renderSlots），
+      .slots 真 flex-wrap 按每词实际宽排，列距收至 9px，
+      第一行放得下的词不被挤到第二行；四词短句手机一行。
+   2) 标点：小一号（约词槽字号 72%）、字重 600、浅灰蓝，
+      紧贴横线末端（gap 1px）、基线与字母对齐；不隐藏，
+      句中逗号照常显示。
+   3) 底栏遮挡：dock 实测高约 65px > 旧预留变量 58px，
+      连听条/卡片底边被压。变量改 66px，且 .wrap 底部
+      留白改「流内垫片 ::after + 小 padding」双保险——
+      flex 滚动容器底 padding 在溢出时可能被忽略，垫片
+      在流内恒占位：满屏时卡片底边恒在 dock 上方留
+      约 14px 间距，矮屏溢出时整页可滚且底部完整露出。
+   4) 横线比例：短词最小宽托底取消（min-width 26px 只
+      保点按），横线长短随字母数与字母宽拉开，上下限
+      见词槽宽公式（1.7~16.5ch）。
+   其余全不动。
+   ============================================================ */
+
+/* ---------- 1)+4) 词槽排布与横线比例 ---------- */
+.slots{ flex-wrap:wrap; column-gap:9px; }
+.chunk{ column-gap:9px; }
+.wslot{ flex:0 1 auto; min-width:0; max-width:100%; }
+.slotbox{ max-width:100%; min-width:0; }
+.slot{ min-width:26px; max-width:100%; }
+.wslot.has-punct{ gap:1px; }
+.wslot.has-punct .slotbox{ flex:0 1 auto; }
+
+/* ---------- 2) 标点小一号、浅灰蓝、贴紧基线 ---------- */
+.punct{
+  font-size:clamp(15px,3.7vw,23px);
+  font-weight:600; line-height:1.15;
+  color:color-mix(in srgb, var(--accent) 34%, var(--ink2));
+  opacity:.78;
+  align-self:flex-end; padding-bottom:0; margin-left:0;
+  transform:translateY(-.05em);
+  flex:none;
+}
+@media (max-width:640px){
+  .punct{ font-size:clamp(15px,4.6vw,21px); }
+}
+@media (min-width:641px) and (max-width:1024px){
+  .punct{ font-size:24px; }
+}
+@media (orientation:landscape) and (min-width:1024px){
+  .punct{ font-size:26px; }
+}
+@media (orientation:landscape) and (max-height:540px){
+  .punct{ font-size:clamp(16px,2.5vw,22px); }
+}
+
+/* ---------- 3) 底部留白：垫片 + 真实 dock 高 ---------- */
+:root{ --r2-dock-h:66px; }
+.wrap{ padding-bottom:calc(10px + var(--r2-safe)); }
+.wrap::after{
+  content:""; flex:none;
+  height:calc(var(--r2-dock-h) + 6px + var(--r2-safe));
+}
+.wrap button,.wrap input,.wrap select,.wrap textarea,.wrap summary{
+  scroll-margin-bottom:calc(var(--r2-dock-h) + 30px + var(--r2-safe));
+}
+.toast{ bottom:calc(var(--r2-dock-h) + 24px + var(--r2-safe)); }
+/* 矮横屏 dock 在右侧竖排，不占底部：垫片归零 */
+@media (orientation:landscape) and (max-height:540px){
+  .wrap{ padding-bottom:calc(10px + var(--r2-safe)); }
+  .wrap::after{ height:0; }
+  .wrap button,.wrap input,.wrap select,.wrap textarea,.wrap summary{
+    scroll-margin-bottom:16px;
+  }
+}
+/* 手机键盘紧凑模式 dock 隐藏：垫片归零，不挤键盘上方空间 */
+@media (max-width:699px){
+  html.kb-compact .wrap{ padding-bottom:10px; }
+  html.kb-compact .wrap::after{ height:0; }
+}
+</style>
 </head>
 <body>
 <div id="djz-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#cdeee4,#f7e3c3 55%,#e3dcf5);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
@@ -4668,7 +4840,10 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
         <!-- 键盘紧凑模式（仅手机宽度）的退出入口：浮在输入框右上角的小号「完成」玻璃钮，
              点它收键盘并恢复全貌；非紧凑模式不显示、不占位 -->
         <div class="kb-done-row"><button type="button" class="kb-done" id="kbDone" aria-label="完成打字，收起键盘并恢复全貌">完成</button></div>
-        <div class="slots" id="slots"></div>
+        <div class="slots-wrap">
+          <div class="slots" id="slots"></div>
+          <div class="word-progress" id="wordProgress" aria-hidden="true"></div>
+        </div>
       </div>
       <div class="navrow">
         <button class="btn navbtn" id="btnPrev" type="button"><span class="btn-main">‹ 上一句</span><span class="btn-sub">Previous</span></button>
@@ -19969,7 +20144,31 @@ function renderSlots(shakeIdx){
     if(!state.completed && i === curIdx) cls += " cur";
     if(okWord) cls += " wc" + (i % 4);   // 打对的词按词轮换四种彩色（--w1~--w4，所有配色各不相同）
     if(shakeIdx===i) cls += " shake";
-    const width = Math.max(3, Math.max(w.length, t.length) + (punctAfter[i] ? 1 : 2));   // ch 按数字 0 的宽度算，m/w 等宽字母会超出，多留 2ch 免得首尾字母被裁掉；带标点的词槽只多留 1ch，标点才贴得住词尾
+    /* 词槽宽按字母实际宽估算（单位 ch，1ch≈数字 0 宽）：窄字母 i/l/j/t/f
+       约 0.5ch、普通小写约 1~1.1ch、m/w 约 1.5~1.7ch、大写约 1.2ch，
+       再加 0.75ch 内边距余量。旧公式「字母数+2ch」每词虚胖约 27px，
+       四词短句被挤成两行、短长词横线也拉不开；新公式短词明显短、
+       长词明显长，第一行放得下就不折行。上下限 1.7~16.5ch：
+       单字母词也点得中，超长词不溢出打字框（镜像层 overflow 可见兜底）。
+       标点在词槽外贴紧显示，不占词槽宽。已打内容比目标长时按已打估算。 */
+    const estCh = str => {
+      let s = 0;
+      for(const ch of str){
+        if("ijlI".includes(ch)) s += 0.5;
+        else if("ftr".includes(ch)) s += 0.58;
+        else if(ch === "m" || ch === "M") s += 1.5;
+        else if(ch === "w" || ch === "W") s += 1.68;
+        else if("scz".includes(ch)) s += 0.9;
+        else if("ae".includes(ch)) s += 1.0;
+        else if("onudbpqgh".includes(ch)) s += 1.1;
+        else if(ch >= "A" && ch <= "Z") s += 1.22;
+        else if(ch === "'" || ch === "’") s += 0.45;
+        else if(ch === "-") s += 0.6;
+        else s += 1.02;
+      }
+      return s;
+    };
+    const width = Math.round(Math.min(16.5, Math.max(1.7, Math.max(estCh(w), estCh(t)) + 0.75)) * 100) / 100;
     /* 逐字镜像：已打的字由镜像层逐字画出来（输入框文字透明，只留光标）——
        打对的字母立刻是这个词的彩色（typing/ok 都带 wc 类按词轮换四色），对不上的字母立刻标红，改对立刻恢复彩色 */
     let mirrorCls = "slot-mirror", mirrorHtml = "";
@@ -22278,6 +22477,80 @@ $("btnCloseAgree").addEventListener("click", function(){ closeOverlay($("agreeOv
 
 renderAccount();
 syncProxies();
+})();
+</script>
+<script>
+/* 输入框自适应配套：右下角「已输入 x/y 词」实时计数 +
+   当前词保持可见。只读词槽 DOM 的 value 计数（有输入的词
+   计入），不碰判定/进度/统计逻辑；滚动只动 .slots 自己的
+   scrollTop，绝不 scrollIntoView 连带整页（题目不被顶走）。
+   手机紧凑模式下同一套成立：框封顶后长句在框内滚动，
+   光标行始终滚进键盘上方的可见区。 */
+(function(){
+  var slots = document.getElementById("slots");
+  var prog = document.getElementById("wordProgress");
+  if(!slots || !prog) return;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function updateProgress(){
+    var ins = slots.querySelectorAll(".slot-input");
+    if(!ins.length){ prog.textContent = ""; return; }
+    var done = 0;
+    for(var i = 0; i < ins.length; i++) if((ins[i].value || "").trim()) done++;
+    var txt = "已输入 " + done + "/" + ins.length + " 词";
+    if(prog.textContent !== txt) prog.textContent = txt;
+  }
+
+  /* 当前词（聚焦词槽，退而取 .cur）滚进框内可见区：
+     上留 10px、下留 40px（避开右下角进度小字带） */
+  function ensureCurrentVisible(){
+    var ae = document.activeElement;
+    var target = (ae && ae.classList && ae.classList.contains("slot-input") && slots.contains(ae))
+      ? ae : slots.querySelector(".slot-input.cur");
+    if(!target) return;
+    var el = (target.closest && target.closest(".wslot")) || target;
+    var sr = slots.getBoundingClientRect(), er = el.getBoundingClientRect();
+    var delta = 0;
+    if(er.top < sr.top + 10) delta = er.top - (sr.top + 10);
+    else if(er.bottom > sr.bottom - 40) delta = er.bottom - (sr.bottom - 40);
+    if(!delta) return;
+    var top = Math.max(0, slots.scrollTop + delta);
+    if(slots.scrollTo){
+      try{ slots.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" }); return; }catch(e){}
+    }
+    slots.scrollTop = top;
+  }
+  var rafPending = false;
+  function scheduleEnsure(){
+    if(rafPending) return;
+    rafPending = true;
+    var run = function(){ rafPending = false; ensureCurrentVisible(); };
+    if(window.requestAnimationFrame) requestAnimationFrame(run);
+    else setTimeout(run, 0);
+  }
+
+  /* 跳词（自动前进/空格/方向键/点选）都走 focusin；
+     输入与粘贴更新计数并复检当前行位置 */
+  slots.addEventListener("focusin", function(){ updateProgress(); scheduleEnsure(); });
+  slots.addEventListener("input", function(){ updateProgress(); scheduleEnsure(); });
+  slots.addEventListener("paste", function(){
+    setTimeout(function(){ updateProgress(); scheduleEnsure(); }, 0);
+  });
+  /* 换句/切分类/切语块模式时词槽整段重建：计数重置、
+     框内滚动回顶，再把当前词（第一词）对齐可见区。
+     原地 patch 更新不触发 childList，不会打断打字滚动。 */
+  if(window.MutationObserver){
+    new MutationObserver(function(){
+      updateProgress();
+      slots.scrollTop = 0;
+      scheduleEnsure();
+    }).observe(slots, { childList: true });
+  }
+  /* 旋转/改窗口后行高与框高都变，当前行重新对齐 */
+  window.addEventListener("resize", scheduleEnsure);
+  window.addEventListener("orientationchange", function(){ setTimeout(scheduleEnsure, 300); });
+
+  updateProgress();
 })();
 </script>
 </body>
