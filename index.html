@@ -10,11 +10,11 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="打句子学英语" />
+<meta name="apple-mobile-web-app-title" content="English Pro" />
 <!-- 离线单文件：图标用内联 SVG，不引用任何外部文件——整个应用只有一个 HTML，
      题库、词库、样式和功能全在文件里，断网用浏览器打开就能练 -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23087F59'/%3E%3Ctext x='32' y='43' font-size='28' font-family='Arial,sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EAa%3C/text%3E%3C/svg%3E" />
-<title>打句子学英语</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%230063d6'/%3E%3Ctext x='36' y='15' font-size='10.5' font-weight='700' fill='%23ffffff' text-anchor='middle' font-family='Arial,sans-serif'%3EAa%3C/text%3E%3Crect x='7' y='19' width='30' height='19' rx='3.5' fill='%23ffffff'/%3E%3Cg fill='%230b6fd6'%3E%3Crect x='10' y='22.4' width='3.6' height='3' rx='1'/%3E%3Crect x='15' y='22.4' width='3.6' height='3' rx='1'/%3E%3Crect x='20' y='22.4' width='3.6' height='3' rx='1'/%3E%3Crect x='25' y='22.4' width='3.6' height='3' rx='1'/%3E%3Crect x='30' y='22.4' width='3.6' height='3' rx='1'/%3E%3Crect x='15' y='32' width='14' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E" />
+<title>English Pro · 打句子学英语</title>
 <style>
   /* ===== 大师配色（本轮精简）：删掉旧 25 档里高饱和、互相打架的
      柠檬黄 / 中国红 / 草绿 / 浅蓝 / 青绿 / 薰衣草 / 玫瑰粉 / 暗夜紫灰 /
@@ -2608,6 +2608,264 @@ html.kb-compact .slots{ max-height:calc(var(--kb-vh,100dvh) * 0.40); }
 html:fullscreen{ background:var(--bg); }
 html:-webkit-full-screen{ background:var(--bg); }
 </style>
+<style>
+/* ============================================================
+   品牌栏 + 设置中心 + 登录层（参考图改版，只加新层，不动原有
+   液态玻璃材质 / 字体 / 12 档配色 / 满屏与键盘紧凑布局）：
+   最上方新增品牌栏（标志 + English Pro + 副标题，右上齿轮
+   设置 + 头像登录）；原练习卡下方「设置」按钮去掉，底下
+   四个按钮四等分；设置搬进右上齿轮的玻璃小菜单 → 设置
+   中心（六组，现有设置控件原样搬入、自动保存不变）；
+   头像打开大厂式登录面板（微信 / 手机验证码 / 邮箱 /
+   Apple / QQ，静态演示流程，接入点见页尾脚本注释）。
+   颜色全走现有变量，12 档配色与深色档自动跟随；字体继承
+   全 App 字体，不引入新字体。键盘紧凑模式下品牌栏隐藏，
+   给中文题目腾地方。
+   ============================================================ */
+/* ---------- 品牌栏 ---------- */
+.brandbar{ flex:none; display:flex; align-items:center; gap:12px; padding:0 2px; }
+.brand-logo{ width:44px; height:44px; flex:none; border-radius:11px; display:block;
+  box-shadow:0 6px 16px rgba(0,99,214,.28), inset 0 1px 0 rgba(255,255,255,.35); }
+.brand-txt{ min-width:0; line-height:1.18; }
+.brand-name{ font-size:19px; font-weight:750; letter-spacing:-.01em; color:var(--ink); white-space:nowrap; }
+.brand-sub{ font-size:12px; color:var(--ink2); letter-spacing:.02em; white-space:nowrap; }
+.brand-actions{ margin-left:auto; flex:none; display:flex; align-items:center; gap:10px; }
+.icon-btn{ width:42px; height:42px; border-radius:50%; flex:none;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-inset), var(--glass-shadow-sm);
+  color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:background .2s ease, transform .15s ease; font:inherit; }
+.icon-btn svg{ width:21px; height:21px; display:block; }
+.icon-btn:active{ transform:scale(.94); }
+.icon-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+@media (hover:hover){ .icon-btn:hover{ background:color-mix(in srgb, var(--accent) 12%, transparent); } }
+.icon-btn .avatar-init{ display:none; font-size:16px; font-weight:700; line-height:1; }
+.icon-btn.logged{ background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 82%, #ffffff 18%), var(--accent));
+  color:var(--accent-ink); border-color:transparent; }
+.icon-btn.logged .avatar-init{ display:block; }
+.icon-btn.logged .avatar-ic{ display:none; }
+html.kb-compact .brandbar{ display:none !important; }
+@media (max-width:560px){
+  .brandbar{ gap:10px; }
+  .brand-logo{ width:40px; height:40px; border-radius:10px; }
+  .brand-name{ font-size:17px; }
+  .brand-sub{ font-size:11px; }
+  .icon-btn{ width:40px; height:40px; }
+}
+/* 矮横屏：品牌栏收紧，不挤练习区 */
+@media (orientation:landscape) and (max-height:540px){
+  .brand-logo{ width:34px; height:34px; border-radius:9px; }
+  .brand-name{ font-size:16px; }
+  .brand-sub{ display:none; }
+  .icon-btn{ width:36px; height:36px; }
+  .icon-btn svg{ width:18px; height:18px; }
+}
+/* 底下四个按钮四等分（原句子分析略宽的比例取消） */
+.ana-toggle-row .btn.ana-btn{ flex:1 1 0; }
+/* toast 压过登录/设置浮层，提示不被遮住 */
+.toast{ z-index:300; }
+
+/* ---------- 玻璃小菜单（齿轮菜单 / 用户菜单） ---------- */
+.ep-menu{ position:fixed; z-index:160; width:min(252px, calc(100vw - 24px));
+  background:var(--menu-bg);
+  -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--glass-border); border-radius:18px;
+  box-shadow:var(--menu-shadow); color:var(--ink); padding:6px; display:none; }
+.ep-menu.show{ display:block; animation:menu-in .16s ease-out; }
+.ep-mi{ display:flex; align-items:center; gap:10px; width:100%; min-height:44px;
+  padding:10px 12px; border:0; border-radius:12px; background:transparent;
+  color:var(--ink); font:inherit; font-size:15px; font-weight:550;
+  cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; }
+.ep-mi svg{ width:19px; height:19px; flex:none; color:var(--accent); }
+.ep-mi .chev{ margin-left:auto; color:var(--ink2); font-size:15px; }
+.ep-mi:active{ background:color-mix(in srgb, var(--accent) 16%, transparent); }
+@media (hover:hover){ .ep-mi:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); } }
+.ep-mi:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.ep-mi.danger{ color:#d64545; }
+.ep-mi.danger svg{ color:#d64545; }
+.ep-sep{ height:1px; background:color-mix(in srgb, var(--ink) 10%, transparent); margin:6px 8px; }
+.ep-userhead{ display:flex; align-items:center; gap:12px; padding:12px 12px 10px; }
+.ep-userhead .u-ava{ width:44px; height:44px; border-radius:50%; flex:none;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 82%, #ffffff 18%), var(--accent));
+  color:var(--accent-ink); font-size:18px; font-weight:700; }
+.ep-userhead .u-name{ font-size:16px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.ep-userhead .u-sub{ font-size:12.5px; color:var(--ink2); line-height:1.4; overflow-wrap:anywhere; }
+
+/* ---------- 浮层面板（设置中心 / 登录 / 协议 / 确认） ---------- */
+.ep-overlay{ position:fixed; inset:0; z-index:150; display:none;
+  align-items:center; justify-content:center;
+  padding:16px max(16px, env(safe-area-inset-right,0px)) calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) max(16px, env(safe-area-inset-left,0px));
+  background:rgba(20,26,24,.42);
+  -webkit-backdrop-filter:blur(10px) saturate(160%); backdrop-filter:blur(10px) saturate(160%); }
+.ep-overlay.show{ display:flex; }
+.ep-overlay.login-ov{ z-index:170; }
+.ep-overlay.agree-ov{ z-index:180; }
+.ep-overlay.confirm-ov{ z-index:190; }
+.ep-sheet{ width:100%; max-height:100%; display:flex; flex-direction:column; overflow:hidden;
+  background:var(--menu-bg);
+  -webkit-backdrop-filter:blur(28px) saturate(190%); backdrop-filter:blur(28px) saturate(190%);
+  border:1px solid var(--glass-border); border-radius:24px;
+  box-shadow:var(--menu-shadow); color:var(--ink);
+  animation:ep-sheet-in .2s ease-out; }
+@keyframes ep-sheet-in{ from{ opacity:0; transform:translateY(10px) scale(.99); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){
+  .ep-sheet, .ep-menu.show{ animation:none; }
+  .agree.shake{ animation:none; }
+}
+.ep-sheet-head{ flex:none; display:flex; align-items:center; gap:12px;
+  padding:16px 20px 12px; border-bottom:1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.ep-sheet-title{ font-size:18px; font-weight:750; letter-spacing:-.01em; }
+.ep-sheet-head .icon-btn{ margin-left:auto; width:36px; height:36px; }
+.ep-sheet-head .icon-btn svg{ width:17px; height:17px; }
+
+/* ---------- 设置中心 ---------- */
+.set-sheet{ max-width:880px; height:min(760px, 100%); }
+.set-body{ flex:1; display:flex; min-height:0; }
+.set-nav{ flex:none; width:188px; padding:14px 10px;
+  border-right:1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+.set-nav button{ display:flex; align-items:center; gap:10px; min-height:44px;
+  padding:10px 12px; border:0; border-radius:12px; background:transparent;
+  color:var(--ink); font:inherit; font-size:15px; font-weight:550;
+  cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; }
+.set-nav button svg{ width:19px; height:19px; flex:none; color:var(--accent); }
+.set-nav button.on{ background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent); font-weight:700; }
+.set-nav button:active{ background:color-mix(in srgb, var(--accent) 18%, transparent); }
+.set-nav button:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.set-content{ flex:1; min-width:0; overflow-y:auto; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; padding:10px 22px 28px; }
+.set-group{ display:none; }
+.set-group.on{ display:block; }
+.set-group .group-title{ font-size:17px; font-weight:750; margin:10px 0 4px; }
+.set-group > .set-sec:first-of-type{ border-top:0; }
+.ep-note{ color:var(--ink2); font-size:13.5px; line-height:1.7; margin:6px 0 4px; }
+.ep-row{ display:flex; align-items:center; gap:14px; padding:15px 0;
+  border-top:1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
+.ep-row .r-txt{ flex:1; min-width:0; }
+.ep-row .r-title{ font-size:15px; font-weight:650; }
+.ep-row .r-sub{ font-size:13px; color:var(--ink2); line-height:1.55; margin-top:2px; overflow-wrap:anywhere; }
+.ep-row .btn{ flex:none; }
+@media (max-width:640px){
+  .set-body{ flex-direction:column; }
+  .set-nav{ width:auto; flex-direction:row; flex-wrap:wrap; overflow:visible;
+    border-right:0; border-bottom:1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    padding:10px 12px; gap:6px; }
+  .set-nav button{ min-height:38px; padding:8px 12px; font-size:14px;
+    background:color-mix(in srgb, var(--ink) 6%, transparent); border-radius:999px; }
+  .set-nav button svg{ width:16px; height:16px; }
+  .set-content{ padding:8px 16px 24px; }
+}
+
+/* ---------- 登录面板 ---------- */
+.login-sheet{ max-width:432px; }
+.login-body{ overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  padding:28px 28px 24px; }
+.login-brand{ text-align:center; }
+.login-brand .brand-logo{ width:56px; height:56px; border-radius:14px; margin:0 auto 12px; }
+.login-brand .lb-name{ font-size:21px; font-weight:750; letter-spacing:-.01em; }
+.login-brand .lb-sub{ font-size:12.5px; color:var(--ink2); margin-top:3px; }
+.seg-login{ display:flex; gap:2px; margin:22px 0 18px; padding:3px; border-radius:999px;
+  background:color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.05); }
+.seg-login button{ flex:1; border:0; background:transparent; padding:9px 6px; border-radius:999px;
+  font:inherit; font-size:15px; font-weight:600; color:var(--ink2); cursor:pointer;
+  -webkit-tap-highlight-color:transparent; }
+.seg-login button.on{ background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,.12); }
+.login-pane{ display:none; }
+.login-pane.on{ display:block; }
+.email-mode{ display:flex; gap:20px; margin:0 2px 14px; }
+.email-mode button{ border:0; background:transparent; padding:2px 0 5px; font:inherit;
+  font-size:14.5px; font-weight:600; color:var(--ink2); cursor:pointer;
+  border-bottom:2px solid transparent; -webkit-tap-highlight-color:transparent; }
+.email-mode button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.field{ position:relative; margin-bottom:14px; }
+.input-box{ display:flex; align-items:center; gap:8px; min-height:52px; padding:0 14px;
+  border:1px solid var(--hairline, var(--line)); border-radius:14px;
+  background:var(--fill-soft, color-mix(in srgb, var(--ink) 4%, transparent));
+  transition:border-color .2s ease, box-shadow .2s ease; }
+.input-box:focus-within{ border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.input-box.bad{ border-color:#d64545; }
+.input-box input{ flex:1; min-width:0; border:0; background:transparent; outline:none;
+  font:inherit; font-size:16px; color:var(--ink); padding:14px 0; }
+.input-box input::placeholder{ color:var(--ink2); opacity:.75; }
+.input-box .prefix{ flex:none; color:var(--ink); font-weight:600; font-size:15.5px;
+  border-right:1px solid color-mix(in srgb, var(--ink) 14%, transparent); padding-right:10px; }
+.code-btn{ flex:none; border:0; background:transparent; color:var(--accent);
+  font:inherit; font-size:14.5px; font-weight:650; cursor:pointer; padding:8px 0 8px 6px;
+  white-space:nowrap; -webkit-tap-highlight-color:transparent; }
+.code-btn:disabled{ color:var(--ink2); cursor:default; }
+.eye-btn{ flex:none; border:0; background:transparent; color:var(--ink2); cursor:pointer;
+  padding:8px 0 8px 6px; display:inline-flex; -webkit-tap-highlight-color:transparent; }
+.eye-btn svg{ width:20px; height:20px; display:block; }
+.err-hint{ display:none; color:#d64545; font-size:13px; line-height:1.5; margin:-6px 2px 12px; }
+.err-hint.show{ display:block; }
+.login-main{ width:100%; min-height:52px; border:0; border-radius:999px; margin-top:4px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 84%, #ffffff 16%), var(--accent));
+  color:var(--accent-ink); font:inherit; font-size:16.5px; font-weight:700; cursor:pointer;
+  box-shadow:0 10px 24px color-mix(in srgb, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
+  -webkit-tap-highlight-color:transparent; transition:transform .15s ease, opacity .2s ease; }
+.login-main:active{ transform:scale(.98); }
+.login-main:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.agree{ display:flex; gap:8px; align-items:flex-start; margin:16px 2px 2px;
+  font-size:13px; color:var(--ink2); line-height:1.6; }
+.agree input{ width:17px; height:17px; margin:2px 0 0; flex:none; accent-color:var(--accent); }
+.agree a{ color:var(--accent); text-decoration:none; cursor:pointer; }
+.agree.shake{ animation:ep-shake .35s ease; }
+@keyframes ep-shake{ 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }
+.login-divider{ display:flex; align-items:center; gap:12px; margin:24px 0 16px;
+  color:var(--ink2); font-size:12.5px; }
+.login-divider::before, .login-divider::after{ content:""; flex:1; height:1px;
+  background:color-mix(in srgb, var(--ink) 12%, transparent); }
+.social-row{ display:flex; justify-content:center; gap:30px; }
+.social-btn{ display:flex; flex-direction:column; align-items:center; gap:7px;
+  border:0; background:transparent; font:inherit; font-size:12.5px; color:var(--ink2);
+  cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent; }
+.social-ic{ width:50px; height:50px; border-radius:50%; display:flex;
+  align-items:center; justify-content:center;
+  box-shadow:0 6px 16px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease; }
+.social-btn:active .social-ic{ transform:scale(.93); }
+.social-ic svg{ width:27px; height:27px; display:block; }
+.social-ic.wx{ background:linear-gradient(160deg,#12d96b,#07c160); }
+.social-ic.ap{ background:linear-gradient(160deg,#3a3a3c,#111111); }
+.social-ic.qq{ background:linear-gradient(160deg,#35c4f5,#1296db); }
+.demo-note{ margin:20px 4px 0; text-align:center; font-size:12px; color:var(--ink2); line-height:1.65; }
+/* 邮箱后缀快捷推荐 */
+.email-suggest{ position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:6;
+  display:none; max-height:264px; overflow-y:auto; padding:6px;
+  background:var(--menu-bg);
+  -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--glass-border); border-radius:14px; box-shadow:var(--menu-shadow); }
+.email-suggest.show{ display:block; animation:menu-in .14s ease-out; }
+.email-suggest button{ display:block; width:100%; text-align:left; border:0; background:transparent;
+  padding:10px 12px; border-radius:10px; font:inherit; font-size:15px; color:var(--ink);
+  cursor:pointer; overflow-wrap:anywhere; -webkit-tap-highlight-color:transparent; }
+.email-suggest button .dom{ color:var(--ink2); }
+.email-suggest button:active{ background:color-mix(in srgb, var(--accent) 16%, transparent); }
+@media (hover:hover){ .email-suggest button:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); } }
+@media (max-width:480px){ .login-body{ padding:24px 20px 20px; } .social-row{ gap:24px; } }
+
+/* ---------- 协议 / 确认 ---------- */
+.agree-sheet{ max-width:560px; height:min(680px, 100%); }
+.agree-body{ flex:1; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  padding:16px 22px 26px; font-size:14.5px; line-height:1.8; color:var(--ink); }
+.agree-body h3{ font-size:15.5px; margin:18px 0 6px; }
+.agree-body h3:first-child{ margin-top:2px; }
+.agree-body p{ margin:0 0 10px; color:color-mix(in srgb, var(--ink) 88%, transparent); }
+.confirm-sheet{ max-width:384px; }
+.confirm-body{ padding:24px 24px 20px; text-align:center; }
+.confirm-body .c-title{ font-size:17px; font-weight:750; margin-bottom:10px; }
+.confirm-body .c-txt{ font-size:14.5px; line-height:1.7; color:var(--ink2); }
+.confirm-btns{ display:flex; gap:12px; padding:0 24px 24px; }
+.confirm-btns .btn{ flex:1; min-height:48px; border-radius:999px; font-weight:650; }
+.confirm-btns .btn.primary{ color:var(--accent-ink) !important;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 84%, #ffffff 16%), var(--accent)) !important; }
+</style>
 </head>
 <body>
 <div id="djz-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#cdeee4,#f7e3c3 55%,#e3dcf5);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
@@ -2645,6 +2903,37 @@ html:-webkit-full-screen{ background:var(--bg); }
 </script>
 
 <div class="wrap">
+  <!-- ======= 品牌栏：标志（蓝圆角方 + 白键盘 + 右上 Aa）+ English Pro，
+       右上齿轮设置、齿轮右边头像登录；键盘紧凑模式下隐藏 ======= -->
+  <div class="brandbar" id="brandbar">
+    <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="English Pro 标志">
+      <defs><linearGradient id="epLogoGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#35a5ff"/><stop offset="1" stop-color="#0063d6"/>
+      </linearGradient></defs>
+      <rect width="48" height="48" rx="11" fill="url(#epLogoGrad)"/>
+      <text x="36" y="15" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">Aa</text>
+      <rect x="7" y="19" width="30" height="19" rx="3.5" fill="#ffffff"/>
+      <g fill="#0b6fd6">
+        <rect x="10" y="22.4" width="3.6" height="3" rx="1"/><rect x="15" y="22.4" width="3.6" height="3" rx="1"/><rect x="20" y="22.4" width="3.6" height="3" rx="1"/><rect x="25" y="22.4" width="3.6" height="3" rx="1"/><rect x="30" y="22.4" width="3.6" height="3" rx="1"/>
+        <rect x="10" y="27.2" width="3.6" height="3" rx="1"/><rect x="15" y="27.2" width="3.6" height="3" rx="1"/><rect x="20" y="27.2" width="3.6" height="3" rx="1"/><rect x="25" y="27.2" width="3.6" height="3" rx="1"/><rect x="30" y="27.2" width="3.6" height="3" rx="1"/>
+        <rect x="15" y="32" width="14" height="3" rx="1.5"/>
+      </g>
+    </svg>
+    <div class="brand-txt">
+      <div class="brand-name">English Pro</div>
+      <div class="brand-sub">Type · Learn · Speak Better</div>
+    </div>
+    <div class="brand-actions">
+      <button type="button" class="icon-btn" id="btnGear" aria-label="设置" aria-haspopup="menu" aria-expanded="false" title="设置">
+        <svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12.00 4.20L13.75 4.40L15.32 2.36L17.25 3.26L16.69 5.77L17.52 6.48L18.61 7.87L21.17 7.53L21.90 9.53L19.72 10.91L19.80 12.00L19.60 13.75L21.64 15.32L20.74 17.25L18.23 16.69L17.52 17.52L16.13 18.61L16.47 21.17L14.47 21.90L13.09 19.72L12.00 19.80L10.25 19.60L8.68 21.64L6.75 20.74L7.31 18.23L6.48 17.52L5.39 16.13L2.83 16.47L2.10 14.47L4.28 13.09L4.20 12.00L4.40 10.25L2.36 8.68L3.26 6.75L5.77 7.31L6.48 6.48L7.87 5.39L7.53 2.83L9.53 2.10L10.91 4.28ZM12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 1 0 0-6.2Z"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnAccount" aria-label="登录" aria-haspopup="dialog" title="登录">
+        <svg class="avatar-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
+        <span class="avatar-init" id="avatarInit" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
 
   <!-- ======= stats ======= -->
   <div class="topbar" id="topbar">
@@ -2730,7 +3019,6 @@ html:-webkit-full-screen{ background:var(--bg); }
         <button class="btn primary" id="btnSpeak" type="button" title="听语音（Ctrl+P）"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> 听语音</button>
         <button class="btn" id="btnSlow" type="button"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg> 慢速读</button>
         <button class="btn" id="btnFav" type="button" title="收藏（Ctrl+U）">☆ 收藏</button>
-        <button class="btn" id="btnSettings" type="button" aria-expanded="false" aria-controls="settingsPanel" title="设置：背景颜色 / 场景筛选 / 声音">设置 ▾</button>
       </div>
       <!-- ======= 连听条：只在「每日一练」里显示——横排三个按钮：
            上一课 / 听当前课（下拉选：当前单课·顺序所有·当前循环·随机循环，连听中点它停止）/ 下一课（长按选课） ======= -->
@@ -2773,7 +3061,7 @@ html:-webkit-full-screen{ background:var(--bg); }
           <div class="lp-list" id="selPickerList"></div>
         </div>
       </div>
-      <!-- ======= 设置面板：默认收起，点上方「设置」才展开（背景颜色 / 场景筛选·搜句子 / 声音设置） ======= -->
+      <!-- ======= 设置控件：脚本启动时搬入右上齿轮的设置中心六组（背景颜色→界面 / 场景筛选·搜句子→练习 / 声音设置→音频+打字） ======= -->
       <div class="settings-panel" id="settingsPanel">
         <div class="set-sec">
           <div class="set-head">背景颜色（护眼）</div>
@@ -2884,17 +3172,17 @@ html:-webkit-full-screen{ background:var(--bg); }
         <summary>使用说明（三种练法 · 复习规则 · 快捷键）</summary>
         三种练法（上方切换）：<b>中译英打字</b>看中文逐词打；<b>听写</b>先听女声读整句，再把听到的英文默写出来（中文先藏起来，打完才对照）；<b>语块</b>把句子拆成意群，一块一块打。
         逐词打：直接在横线里打字（没有单独的输入框），光标打开句子就停在第一个词的横线里；一个词打对自动跳到下一个，不用按空格；<b>每条横线都能单独点进去改</b>，空格跳下一个词，退格在空横线里按会回到上一个词，粘贴一整句会自动按词分到各条横线；打对的字母立刻变绿色、整词打对也是绿色；拼错的字母立刻<b>变红色</b>，同时立刻响起一声清楚的「吱」错误提示音，「吱」完紧接着语音提示「Wrong, try again.」让你重写，改对了红色才恢复绿色、再继续——错句自动进错题本。不会打时，点「提示」或按 Shift+空格，下一个词会以淡色直接出现在它的横线里，开始打字就自动消失；点横线下方的「句子分析」能看到原句、中文意思和逐词释义（自动整理的参考，可能不准确）。
-        每按一个键是一声按键音，二十种可选：水滴（默认，柔和的「冬」声）、机械键盘、钢琴、鸟叫、哈哈、子弹声，流行的气泡、木块、金币、风铃、激光、啵啵、猫叫、游戏机八种，再加打字机、木琴、竹筒、弹簧、快门、八音盒六种，都是本机合成音（只是按键声，不读词），在上方「设置」里选、可以试听。打完一句按 <b>Enter</b> 进下一句；「上一句」大按钮随时能退回上一句重练；句子不会自己出声，<b>打完打对立刻朗读整句</b>，不拖时间；中途跳到别的句子，上一句的声音会马上停掉。想提前听点「听语音」。背景颜色在上方「设置」里选，一共 12 档：跟随系统、护眼暖纸、护眼墨绿夜，和九款大师配色——无印生成、拉姆斯灰、蓝染青花、柯布西耶沙丘、莫兰迪雾灰、索拉里日光、北欧极夜、侘寂苔石、墨黑极简（旧版里柠檬黄、中国红、草绿、薰衣草、玫瑰粉等高饱和配色已去掉）。
+        每按一个键是一声按键音，二十种可选：水滴（默认，柔和的「冬」声）、机械键盘、钢琴、鸟叫、哈哈、子弹声，流行的气泡、木块、金币、风铃、激光、啵啵、猫叫、游戏机八种，再加打字机、木琴、竹筒、弹簧、快门、八音盒六种，都是本机合成音（只是按键声，不读词），在右上角齿轮「设置中心 · 打字设置」里选、可以试听。打完一句按 <b>Enter</b> 进下一句；「上一句」大按钮随时能退回上一句重练；句子不会自己出声，<b>打完打对立刻朗读整句</b>，不拖时间；中途跳到别的句子，上一句的声音会马上停掉。想提前听点「听语音」。背景颜色在右上角齿轮「设置中心 · 界面设置」里选，一共 12 档：跟随系统、护眼暖纸、护眼墨绿夜，和九款大师配色——无印生成、拉姆斯灰、蓝染青花、柯布西耶沙丘、莫兰迪雾灰、索拉里日光、北欧极夜、侘寂苔石、墨黑极简（旧版里柠檬黄、中国红、草绿、薰衣草、玫瑰粉等高饱和配色已去掉）。
         「每日一练1」分类（原新概念一册的奇数课课文和偶数课听力已合并成这一个分类）：按原书一册的课次顺序一句一句出题，第 1 课到第 144 课全有——奇数课是课文、偶数课紧扣前一课的词汇和语法点新编听力练习句，一课接一课往下排，打完一课自动开始下一课；每课的篇幅跟原课文一样长（前面的课短、后面的课长），但人名、地名全部换过、句子是逐句新编的练习句，不是原版教材课文原文，跟着课次练顺序和难度即可。
         「每日一练2」分类（新概念二册）：和一册同样的模式——课文加听力。课文逐课拿原书二册核对后按原文逐句出题，第 1 课到第 96 课全有、共 1052 句，情节、句序、句数与原文等长，不新编、不删减；只换了人名和本地地名（大本钟、水晶宫、自由女神像这类本身就是课文主题的著名地标和真实历史人物保留原名），可以对着原书逐课核对句数。每一课课文后面紧跟一课听力练习（场景标着「第几课听力」），每课 12 句、96 课共 1152 句，紧扣该课的词汇和语法点新编，人名、地名另换一套。课文和听力加起来全册共 2204 句、192 课，一课接一课往下排：先打这一课的课文，再练这一课的听力，然后进下一课，打完一课自动开始下一课。
         「每日一练3」分类（新概念三册）：和二册同样的模式——课文加听力。课文逐课拿原书三册（新版）核对后按原文逐句出题，第 1 课到第 60 课全有、共 1300 句（三册课文比二册长得多，一课二三十句是常事），情节、句序、句数与原文等长，不新编、不删减；只换了人名和本地地名（泰坦尼克号、卡蒂萨克号、威拉扎诺大桥这类本身就是课文主题的著名地标、船名和真实历史人物保留原名），可以对着原书逐课核对句数。每一课课文后面紧跟一课听力练习（场景标着「第几课听力」），每课 12 句、60 课共 720 句，紧扣该课的词汇和语法点新编，人名、地名另换一套。课文和听力加起来全册共 2020 句、120 课，一课接一课往下排：先打这一课的课文，再练这一课的听力，然后进下一课，打完一课自动开始下一课。
         「每日一练4」分类（新概念四册《流利英语》）：和二、三册同样的模式——课文加听力。课文逐课拿原书四册核对后按原文逐句出题，第 1 课到第 48 课全有、共 752 句（四册课文是长篇论说文，一课十几句到三十几句不等），情节、句序、句数与原文等长，不新编、不删减；只换了人名和本地地名（马特霍恩峰、瓦萨号、伽利略这类本身就是课文主题的著名地标和真实历史人物保留原名），可以对着原书逐课核对句数。每一课课文后面紧跟一课听力练习（场景标着「第几课听力」），每课 12 句、48 课共 576 句，紧扣该课的词汇和语法点新编，人名、地名另换一套。课文和听力加起来全册共 1328 句、96 课，一课接一课往下排：先打这一课的课文，再练这一课的听力，然后进下一课，打完一课自动开始下一课。
         「TED演讲」分类：六篇经典 TED 演讲按 TED 公布的原演讲逐字稿逐句整理、配中文翻译（笑声、掌声等舞台提示不计入句子）——第 1 讲肯·罗宾逊《学校扼杀创造力吗》（179 句）、第 2 讲艾米·卡迪《肢体语言塑造你自己》（155 句）、第 3 讲蒂姆·厄本《拖延症患者的大脑》（96 句）、第 4 讲布琳·布朗《脆弱的力量》（118 句）、第 5 讲安杰拉·达克沃斯《毅力：激情与坚持》（47 句）、第 6 讲马特·卡茨《三十天尝试新事物》（28 句），共 623 句。和每日一练一样按「讲」走：一句一句往下打、打完一讲自动开始下一讲、整讲连听、长按「下一课」选讲，进度按分类单独存档。连听时正在读的句子会以字幕显示在打字框里（英文 + 中文对照，见下条）。
-        「日常口语」分类：共 1609 句，全部按场景分开练，一个场景一个场景往下走——日常场景 17 个（打招呼与寒暄、认识新朋友与自我介绍、问路与交通出行、购物与砍价、餐厅与点餐、打电话与发消息、看病与健康、学校与学习、工作与办公室、天气与闲聊、旅行与住酒店、银行花钱与账单、家庭日常生活、运动爱好与休闲、感谢道歉与客套、表达想法与感受、邀约与安排时间），加上原有的 13 个生活场景；工地木结构 10 个场景各 30 句（工地安全、看图纸与放线、木料与吊装、墙体搭建、屋顶与椽子、工具与设备、测量与切割、验收与质量、与工友沟通、与客户和监理沟通）；出国定居 10 个场景共 302 句（机场与入境、海关与边检、租房与住宿、银行开户与汇款、手机卡与网络、海外看医生与买药、孩子上学、找工作与面试、工地入职与安全培训、海外日常生活与社交，其中租房与住宿、找工作与面试各多一句变体说法），全分类共 50 个场景。和每日一练一样按「场景」走：一句一句往下打、打完一个场景自动开始下一个场景、每句都标着本场景共几句；练习卡里的连听条是「上一场景 / 听当前场景 / 下一场景」，可以整场景连听，长按「下一场景」弹出场景列表，点哪个场景就跳到哪个场景练；也可以在「设置」的场景筛选里只选一个场景反复练。进度按分类单独存档。
+        「日常口语」分类：共 1609 句，全部按场景分开练，一个场景一个场景往下走——日常场景 17 个（打招呼与寒暄、认识新朋友与自我介绍、问路与交通出行、购物与砍价、餐厅与点餐、打电话与发消息、看病与健康、学校与学习、工作与办公室、天气与闲聊、旅行与住酒店、银行花钱与账单、家庭日常生活、运动爱好与休闲、感谢道歉与客套、表达想法与感受、邀约与安排时间），加上原有的 13 个生活场景；工地木结构 10 个场景各 30 句（工地安全、看图纸与放线、木料与吊装、墙体搭建、屋顶与椽子、工具与设备、测量与切割、验收与质量、与工友沟通、与客户和监理沟通）；出国定居 10 个场景共 302 句（机场与入境、海关与边检、租房与住宿、银行开户与汇款、手机卡与网络、海外看医生与买药、孩子上学、找工作与面试、工地入职与安全培训、海外日常生活与社交，其中租房与住宿、找工作与面试各多一句变体说法），全分类共 50 个场景。和每日一练一样按「场景」走：一句一句往下打、打完一个场景自动开始下一个场景、每句都标着本场景共几句；练习卡里的连听条是「上一场景 / 听当前场景 / 下一场景」，可以整场景连听，长按「下一场景」弹出场景列表，点哪个场景就跳到哪个场景练；也可以在右上角齿轮「设置中心 · 练习设置」的场景筛选里只选一个场景反复练。进度按分类单独存档。
         「经典英文歌」分类：七首常用经典英文歌——卡朋特乐队《Yesterday Once More》、约翰·丹佛《Take Me Home, Country Roads（乡村路带我回家）》、披头士《Let It Be》、西城男孩《You Raise Me Up》、愚人花园《Lemon Tree》、艾密莉亚《Big Big World》、《音乐之声》《雪绒花》，共 77 句歌词，配中文翻译（歌词按主歌＋副歌整理，重复的副歌只收一次），和每日一练一样按「首」一首一首往下打、打完一首自动开始下一首、进度按分类单独存档。练到哪首，练习卡里就列出这首歌的全部歌词，正在练的那句高亮，点任意一句歌词直接跳到那句练；也可以用连听条整首连听朗读版、长按「下一首」选歌，点「听语音」听朗读版。歌曲只练歌词打字，不带原唱播放。
         整课连听（每日一练1 / 每日一练2 / 每日一练3 / 每日一练4 / TED演讲 / 经典英文歌 / 日常口语）：练习卡里的连听条是横排三个按钮——「上一课」「下一课」点一下就跳到上一课/下一课的第一句打字（歌曲分类里是「上一首」「下一首」，日常口语里是「上一场景」「下一场景」、中间按钮是「听当前场景」），「下一课」长按会弹出选课列表，这个分类的每一课（第几课）都列在里面，点哪一课就跳到哪一课；中间「听当前课」点开下拉菜单选连听方式：当前单课（只听这一课一遍）、顺序所有（从这一课起按顺序听到最后一课）、当前循环（这一课反复听）、随机循环（随机抽课反复听），循环类听到点中间按钮「停止连听」为止，停下后回到停下时那一课的第一句；单课和顺序所有听完会自动回到起始课第一句，接着从第一句开始打字。连听时正在读的句子会以大字字幕直接显示在打字框里（英文 + 中文对照，读到第几句也标在字幕上）：大框不动、没有小框，下面的输入横线会先消失，读完字幕自动收起、横线恢复，接着打字。切句、切分类也会停下连听。可以先连听再打，也可以直接一句一句打，两种练法随你。
         复习是<b>自适应</b>的：系统给每句、每词单独记「记忆强度」，按你打对打错的情况推算下次出现时间——<b>打对的句子第一次 3 天后回来复习，之后记得越牢间隔越长</b>；打错的进错题本隔日重来；<b>今天打过的句子当天不会再出现</b>，尽量不重复。常错的字母和单词会在「我的成绩」里统计出来，还能一键弱项专练。
-        声音默认用<b>自然优先</b>（单词、短语先用有道真人发音——真人录音；整句先用微软神经合成整句连读，默认 Ava/Libby 新一代自然音色，语调连贯、最接近真人，不再把真人录音切成小段拼接——那正是以前听着假的原因；它读不了才依次换有道整句、百度合成、分段拼接真人录音、设备合成。合成音不是真人，「更多功能」里的本句音源标识和设置里的「声音」状态都会明示本句实际播出的是真人录音还是合成音），也可以在「设置」里的声音设置换成设备合成音并挑具体音色、换美音/英音、调语速；微软神经合成有九种流行音色可选（Ava 自然、Jenny 元气、Emma 温柔、Andrew/Brian 男声、Libby 英音等），设备合成音还能换元气/温柔/御姐三种音调风格。
+        声音默认用<b>自然优先</b>（单词、短语先用有道真人发音——真人录音；整句先用微软神经合成整句连读，默认 Ava/Libby 新一代自然音色，语调连贯、最接近真人，不再把真人录音切成小段拼接——那正是以前听着假的原因；它读不了才依次换有道整句、百度合成、分段拼接真人录音、设备合成。合成音不是真人，「更多功能」里的本句音源标识和设置里的「声音」状态都会明示本句实际播出的是真人录音还是合成音），也可以在右上角齿轮「设置中心 · 音频设置」里换成设备合成音并挑具体音色、换美音/英音、调语速；微软神经合成有九种流行音色可选（Ava 自然、Jenny 元气、Emma 温柔、Andrew/Brian 男声、Libby 英音等），设备合成音还能换元气/温柔/御姐三种音调风格。
         快捷键：Enter 下一句 · Shift+空格 提示下一个词 · Ctrl+P 听语音 · Ctrl+U 收藏。全部功能免费、不限时长、不用登录。
         这个页面本身就是一个离线单文件（题库和功能全在文件里，不引用任何外部文件）：在练习卡下方「更多功能」里点「下载离线单文件」，把下载到的 HTML 文件发给别人，对方用浏览器打开就能练，不用联网、不用翻墙；断网时听语音自动改用设备自带声音，真人录音和在线合成音要联网才能播；离线文件的进度存在打开它的那台设备上，和在线版各存各的。
       </details>
@@ -18523,7 +18811,7 @@ function renderBank(){
     `<p style="font-size:15.5px;line-height:1.7">全库共 <b>${BANK.length}</b> 句日常用语（已逐句审核，修掉乱配的病句），累计 <b>${TOTALTOKENS}</b> 个词次；
     全站不同单词共 <b>${allWordSet().size}</b> 个（分类词表与句库词汇去重合并后的真实计数，不拿词次充数）。
     离线版：题库和词库全部内置在这一页里，<b>断网也能练句子、查单词</b>；只有语音朗读需要联网取真人录音。全部免费、不限时长、不用登录；学习记录保存在这台设备的浏览器里，换设备不互通。
-    语音是自然优先（单词、短语先用有道真人录音；整句先用微软新一代自然音色整句连读，不再分段拼录音，合成音都会明确标注），在练习卡「设置」里切换、试听，背景颜色也在那里换。句子还能自己导入（「导入句子」页），按分类持续扩充。</p>`;
+    语音是自然优先（单词、短语先用有道真人录音；整句先用微软新一代自然音色整句连读，不再分段拼录音，合成音都会明确标注），在右上角齿轮「设置中心」里切换、试听，背景颜色也在那里换。句子还能自己导入（「导入句子」页），按分类持续扩充。</p>`;
 }
 function renderVocabCats(){
   const box = $("vocabCats"); if(!box) return;
@@ -18694,15 +18982,7 @@ $("btnAna").addEventListener("click", ()=>{
   renderAnalysis();
   if(state.anaOpen){ try{ $("analysis").scrollIntoView({ block: "nearest", behavior: "smooth" }); }catch(e){} }
 });
-$("btnSettings").addEventListener("click", ()=>{
-  const panel = $("settingsPanel"), btn = $("btnSettings");
-  const open = !panel.classList.contains("show");
-  panel.classList.toggle("show", open);
-  btn.classList.toggle("on", open);
-  btn.setAttribute("aria-expanded", open ? "true" : "false");
-  btn.textContent = open ? "设置 ▴" : "设置 ▾";
-  if(open){ try{ panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); }catch(e){} }
-});
+/* 设置已搬到右上齿轮 → 设置中心（见页尾脚本），练习卡下方只留四个按钮 */
 $("btnNext").addEventListener("click", ()=>{ if(state.completed) nextSentence(); else submitCheck(); });
 $("btnPrev").addEventListener("click", prevSentence);
 $("btnSpeak").addEventListener("click", ()=>{ if(state.current) speak(state.current.en, false); });
@@ -19359,6 +19639,765 @@ function buildThemeSelect(){
   btn.hidden = false;
   root.classList.add("fs-on");
   sync();
+})();
+</script>
+
+<!-- ======= 齿轮小菜单：全局学习设置中心入口，退出登录在最底部隔开 ======= -->
+<div class="ep-menu" id="gearMenu" role="menu" aria-label="设置菜单">
+  <button type="button" class="ep-mi" data-act="practice" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"/></svg>学习设置<span class="chev">›</span></button>
+  <button type="button" class="ep-mi" data-act="audio" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>发音设置<span class="chev">›</span></button>
+  <button type="button" class="ep-mi" data-act="interface" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>主题模式<span class="chev">›</span></button>
+  <button type="button" class="ep-mi" data-act="report" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4v15.5h16"/><path d="M8.5 15.5v-4M13 15.5V8M17.5 15.5V5.8"/></svg>学习报告<span class="chev">›</span></button>
+  <button type="button" class="ep-mi" data-act="help" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4"/><path d="M12 17.2h.01"/></svg>帮助与反馈<span class="chev">›</span></button>
+  <button type="button" class="ep-mi" data-act="about" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.2"/><path d="M12 7.6h.01"/></svg>关于我们<span class="chev">›</span></button>
+  <div class="ep-sep"></div>
+  <button type="button" class="ep-mi danger" id="gearAuthItem" data-act="auth" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span id="gearAuthTxt">登录</span></button>
+</div>
+
+<!-- ======= 用户菜单（已登录点头像） ======= -->
+<div class="ep-menu" id="userMenu" role="menu" aria-label="用户菜单">
+  <div class="ep-userhead">
+    <div class="u-ava" id="userMenuAva">用</div>
+    <div><div class="u-name" id="userMenuName">用户</div><div class="u-sub" id="userMenuSub"></div></div>
+  </div>
+  <div class="ep-sep"></div>
+  <button type="button" class="ep-mi" data-act="report" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4v15.5h16"/><path d="M8.5 15.5v-4M13 15.5V8M17.5 15.5V5.8"/></svg>学习报告<span class="chev">›</span></button>
+  <button type="button" class="ep-mi" data-act="settings" role="menuitem"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12.00 4.20L13.75 4.40L15.32 2.36L17.25 3.26L16.69 5.77L17.52 6.48L18.61 7.87L21.17 7.53L21.90 9.53L19.72 10.91L19.80 12.00L19.60 13.75L21.64 15.32L20.74 17.25L18.23 16.69L17.52 17.52L16.13 18.61L16.47 21.17L14.47 21.90L13.09 19.72L12.00 19.80L10.25 19.60L8.68 21.64L6.75 20.74L7.31 18.23L6.48 17.52L5.39 16.13L2.83 16.47L2.10 14.47L4.28 13.09L4.20 12.00L4.40 10.25L2.36 8.68L3.26 6.75L5.77 7.31L6.48 6.48L7.87 5.39L7.53 2.83L9.53 2.10L10.91 4.28ZM12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 1 0 0-6.2Z"/></svg>设置中心<span class="chev">›</span></button>
+  <div class="ep-sep"></div>
+  <button type="button" class="ep-mi danger" data-act="logout" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>退出登录</button>
+</div>
+
+<!-- ======= 设置中心：六组，只放真实存在的功能，现有控件由脚本搬入 ======= -->
+<div class="ep-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="设置中心">
+  <div class="ep-sheet set-sheet">
+    <div class="ep-sheet-head">
+      <span class="ep-sheet-title">设置中心</span>
+      <button type="button" class="icon-btn" id="btnCloseSettings" aria-label="关闭设置中心"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="set-body">
+      <nav class="set-nav" id="setNav" aria-label="设置分组">
+        <button type="button" data-group="typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14h5"/></svg>打字设置</button>
+        <button type="button" data-group="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>音频设置</button>
+        <button type="button" data-group="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"/></svg>练习设置</button>
+        <button type="button" data-group="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>复习设置</button>
+        <button type="button" data-group="interface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><circle cx="8" cy="9.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12.5" cy="7.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="16" cy="10.5" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21.2c-1.6 0-2.4-1-2.4-2.1 0-1.5 1.4-2 3-2h3.2a5.2 5.2 0 0 0 5-5.1"/></svg>界面设置</button>
+        <button type="button" data-group="general"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12.00 4.20L13.75 4.40L15.32 2.36L17.25 3.26L16.69 5.77L17.52 6.48L18.61 7.87L21.17 7.53L21.90 9.53L19.72 10.91L19.80 12.00L19.60 13.75L21.64 15.32L20.74 17.25L18.23 16.69L17.52 17.52L16.13 18.61L16.47 21.17L14.47 21.90L13.09 19.72L12.00 19.80L10.25 19.60L8.68 21.64L6.75 20.74L7.31 18.23L6.48 17.52L5.39 16.13L2.83 16.47L2.10 14.47L4.28 13.09L4.20 12.00L4.40 10.25L2.36 8.68L3.26 6.75L5.77 7.31L6.48 6.48L7.87 5.39L7.53 2.83L9.53 2.10L10.91 4.28ZM12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 1 0 0-6.2Z"/></svg>通用设置</button>
+      </nav>
+      <div class="set-content" id="setContent">
+        <section class="set-group" data-group="typing" id="group-typing">
+          <div class="group-title">打字设置</div>
+          <p class="ep-note">逐词打字：打对的字母立刻变绿，拼错立刻变红并提示重写；空格跳到下一个词，退格在空横线里按会回到上一个词，粘贴一整句会自动按词分到各条横线。设置改完自动保存。</p>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">按键音</div><div class="r-sub">每按一个键响一声，二十种音色在下面选</div></div>
+            <button type="button" class="btn" id="proxyKeySound">按键音：开</button>
+          </div>
+          <div id="typingMount"></div>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">快捷键</div><div class="r-sub">Enter 下一句 · Shift+空格 提示下一个词 · Ctrl+P 听语音 · Ctrl+U 收藏</div></div>
+          </div>
+        </section>
+        <section class="set-group" data-group="audio" id="group-audio">
+          <div class="group-title">音频设置</div>
+          <div id="audioMount"></div>
+        </section>
+        <section class="set-group" data-group="practice" id="group-practice">
+          <div class="group-title">练习设置</div>
+          <div id="practiceMount"></div>
+        </section>
+        <section class="set-group" data-group="review" id="group-review">
+          <div class="group-title">复习设置</div>
+          <p class="ep-note">复习是自适应的：系统给每句单独记「记忆强度」。打对的句子第一次 3 天后回来复习，记得越牢间隔越长，强度攒到 90 天以上判定记牢、不再出现；打错的进错题本隔日重来，到期打对间隔翻倍以上，强度攒到 60 天以上自动移出错题本。今天打过的句子当天不会再重复出。</p>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">今日到期复习</div><div class="r-sub" id="dueCountTxt">到期 0 句</div></div>
+            <button type="button" class="btn primary" id="proxyDue">开始复习</button>
+          </div>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">错题本与收藏</div><div class="r-sub">拼错的句子自动收进错题本，点任意一句可以马上提前练</div></div>
+            <button type="button" class="btn" id="proxyErrors">打开错题本</button>
+          </div>
+        </section>
+        <section class="set-group" data-group="interface" id="group-interface">
+          <div class="group-title">界面设置</div>
+          <div id="interfaceMount"></div>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">全屏练习</div><div class="r-sub">练习模式行右边也有全屏按钮；添加到主屏幕打开同样是全屏</div></div>
+            <button type="button" class="btn" id="proxyFs">全屏</button>
+          </div>
+        </section>
+        <section class="set-group" data-group="general" id="group-general">
+          <div class="group-title">通用设置</div>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">账号</div><div class="r-sub" id="accountStatusTxt">未登录（游客模式，全部功能可用）</div></div>
+            <button type="button" class="btn" id="proxyAccount">登录</button>
+          </div>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">导入我自己的句子</div><div class="r-sub">一行一句「英文 | 中文」，导入后按分类练</div></div>
+            <button type="button" class="btn" id="proxyImport">去导入</button>
+          </div>
+          <div class="ep-row">
+            <div class="r-txt"><div class="r-title">下载离线单文件</div><div class="r-sub">题库和功能全在一个 HTML 文件里，断网打开就能练</div></div>
+            <button type="button" class="btn" id="proxyDownload">下载</button>
+          </div>
+          <div class="ep-row" id="helpAnchor">
+            <div class="r-txt"><div class="r-title">帮助与反馈</div><div class="r-sub">练习卡下方「使用说明」里有三种练法、复习规则和快捷键的完整说明；学习记录保存在这台设备的浏览器里，换设备不互通。</div></div>
+          </div>
+          <div class="ep-row" id="aboutAnchor">
+            <div class="r-txt"><div class="r-title">关于我们</div><div class="r-sub">English Pro · 打句子学英语——通过键盘输入英文句子来学英语：中译英打字、听写、语块三种练法，自适应复习。Type · Learn · Speak Better.</div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 登录面板：微信 / 手机验证码 / 邮箱 / Apple / QQ（演示流程，见脚本注释） ======= -->
+<div class="ep-overlay login-ov" id="loginOverlay" role="dialog" aria-modal="true" aria-label="登录">
+  <div class="ep-sheet login-sheet">
+    <div class="login-body">
+      <div class="login-brand">
+        <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="English Pro 标志">
+          <defs><linearGradient id="epLogoGrad2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#35a5ff"/><stop offset="1" stop-color="#0063d6"/>
+          </linearGradient></defs>
+          <rect width="48" height="48" rx="11" fill="url(#epLogoGrad2)"/>
+          <text x="36" y="15" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">Aa</text>
+          <rect x="7" y="19" width="30" height="19" rx="3.5" fill="#ffffff"/>
+          <g fill="#0b6fd6">
+            <rect x="10" y="22.4" width="3.6" height="3" rx="1"/><rect x="15" y="22.4" width="3.6" height="3" rx="1"/><rect x="20" y="22.4" width="3.6" height="3" rx="1"/><rect x="25" y="22.4" width="3.6" height="3" rx="1"/><rect x="30" y="22.4" width="3.6" height="3" rx="1"/>
+            <rect x="10" y="27.2" width="3.6" height="3" rx="1"/><rect x="15" y="27.2" width="3.6" height="3" rx="1"/><rect x="20" y="27.2" width="3.6" height="3" rx="1"/><rect x="25" y="27.2" width="3.6" height="3" rx="1"/><rect x="30" y="27.2" width="3.6" height="3" rx="1"/>
+            <rect x="15" y="32" width="14" height="3" rx="1.5"/>
+          </g>
+        </svg>
+        <div class="lb-name">English Pro</div>
+        <div class="lb-sub">Type · Learn · Speak Better</div>
+      </div>
+      <div class="seg-login" id="loginTabs" role="tablist" aria-label="登录方式">
+        <button type="button" data-pane="phone" class="on" role="tab" aria-selected="true">手机号登录</button>
+        <button type="button" data-pane="email" role="tab" aria-selected="false">邮箱登录</button>
+      </div>
+
+      <div class="login-pane on" id="pane-phone">
+        <div class="field">
+          <div class="input-box" id="phoneBox"><span class="prefix">+86</span>
+            <input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="请输入手机号" aria-label="手机号" />
+          </div>
+        </div>
+        <div class="field">
+          <div class="input-box" id="phoneCodeBox">
+            <input id="loginPhoneCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="请输入验证码" aria-label="短信验证码" />
+            <button type="button" class="code-btn" id="btnPhoneCode">获取验证码</button>
+          </div>
+        </div>
+        <div class="err-hint" id="phoneErr"></div>
+        <button type="button" class="login-main" id="btnLoginPhone">登录</button>
+      </div>
+
+      <div class="login-pane" id="pane-email">
+        <div class="email-mode" id="emailModeTabs">
+          <button type="button" data-emode="pwd" class="on">密码登录</button>
+          <button type="button" data-emode="code">验证码登录</button>
+        </div>
+        <div class="field">
+          <div class="input-box" id="emailBox">
+            <input id="loginEmail" type="email" inputmode="email" autocomplete="email" placeholder="请输入邮箱" aria-label="邮箱" />
+          </div>
+          <div class="email-suggest" id="emailSuggest" role="listbox" aria-label="邮箱后缀推荐"></div>
+        </div>
+        <div class="field" id="emailPwdField">
+          <div class="input-box" id="emailPwdBox">
+            <input id="loginEmailPwd" type="password" autocomplete="current-password" placeholder="请输入密码" aria-label="密码" />
+            <button type="button" class="eye-btn" id="btnTogglePwd" aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="field" id="emailCodeField" style="display:none">
+          <div class="input-box" id="emailCodeBox">
+            <input id="loginEmailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="请输入邮箱验证码" aria-label="邮箱验证码" />
+            <button type="button" class="code-btn" id="btnEmailCode">获取验证码</button>
+          </div>
+        </div>
+        <div class="err-hint" id="emailErr"></div>
+        <button type="button" class="login-main" id="btnLoginEmail">登录</button>
+      </div>
+
+      <label class="agree" id="agreeRow">
+        <input type="checkbox" id="agreeChk" aria-label="同意用户协议和隐私政策" />
+        <span>我已阅读并同意 <a id="linkTerms">《用户协议》</a> 和 <a id="linkPrivacy">《隐私政策》</a></span>
+      </label>
+
+      <div class="login-divider">其他登录方式</div>
+      <div class="social-row">
+        <button type="button" class="social-btn" data-social="wechat" aria-label="微信登录">
+          <span class="social-ic wx"><svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M9.6 4C5.6 4 2.4 6.7 2.4 10.1c0 1.9 1.1 3.7 2.8 4.8L4.6 17l2.5-1.3c.8.2 1.6.4 2.5.4h.4c-.2-.6-.3-1.2-.3-1.8 0-3.2 3-5.8 6.7-5.8h.6C15.9 5.6 13 4 9.6 4Zm-2.7 3.4a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm5.4 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Z"/><path d="M21.6 14.3c0-2.9-2.7-5.3-6.1-5.3s-6.1 2.4-6.1 5.3 2.7 5.3 6.1 5.3c.7 0 1.4-.1 2-.3l2.1 1.1-.5-1.9c1.5-.9 2.5-2.4 2.5-4.2Zm-8.2-1.1a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Zm4.2 0a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Z"/></svg></span>微信
+        </button>
+        <button type="button" class="social-btn" data-social="apple" aria-label="Apple 登录">
+          <span class="social-ic ap"><svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.7ZM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4Z"/></svg></span>Apple
+        </button>
+        <button type="button" class="social-btn" data-social="qq" aria-label="QQ 登录">
+          <span class="social-ic qq"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13.4" rx="6.4" ry="7.4" fill="#20242a"/><ellipse cx="12" cy="15.6" rx="4" ry="4.9" fill="#ffffff"/><ellipse cx="12" cy="8.6" rx="3.9" ry="3.3" fill="#ffffff"/><circle cx="10.4" cy="8.3" r=".85" fill="#20242a"/><circle cx="13.6" cy="8.3" r=".85" fill="#20242a"/><path d="M10.7 9.9h2.6l-1.3 1.5z" fill="#f5a623"/><path d="M7.2 11.6c1.5.9 3.1 1.3 4.8 1.3s3.3-.4 4.8-1.3l-.7 2c-1.3.7-2.7 1-4.1 1s-2.8-.3-4.1-1z" fill="#e63946"/></svg></span>QQ
+        </button>
+      </div>
+      <p class="demo-note">不登录也能正常练习（游客模式）。<br/>演示版说明：真实微信 / 短信 / 邮箱验证需接入后端后开通；<br/>当前验证码任意输入 6 位数字即可体验登录流程。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 用户协议 / 隐私政策 ======= -->
+<div class="ep-overlay agree-ov" id="agreeOverlay" role="dialog" aria-modal="true" aria-label="协议">
+  <div class="ep-sheet agree-sheet">
+    <div class="ep-sheet-head">
+      <span class="ep-sheet-title" id="agreeTitle">用户协议</span>
+      <button type="button" class="icon-btn" id="btnCloseAgree" aria-label="关闭协议"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="agree-body" id="agreeBody"></div>
+  </div>
+</div>
+
+<!-- ======= 通用确认（第三方登录未接通提示等） ======= -->
+<div class="ep-overlay confirm-ov" id="confirmOverlay" role="alertdialog" aria-modal="true" aria-label="提示">
+  <div class="ep-sheet confirm-sheet">
+    <div class="confirm-body">
+      <div class="c-title" id="confirmTitle">提示</div>
+      <div class="c-txt" id="confirmTxt"></div>
+    </div>
+    <div class="confirm-btns">
+      <button type="button" class="btn" id="confirmCancel">取消</button>
+      <button type="button" class="btn primary" id="confirmOk">确定</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ============================================================
+品牌栏 / 设置中心 / 登录（参考图改版新增层）
+------------------------------------------------------------
+设置中心：现有设置控件（背景颜色 / 场景筛选·搜句子 / 声音
+设置 / 每日目标）原样搬入六组，id 与事件绑定不变，自动
+保存逻辑不变；其余行是真实功能的入口（代理点击原按钮）。
+登录：当前是静态单文件、没有后端，微信 / 短信 / 邮箱的
+真实验证接不了。前端流程完整可交互演示（校验、倒计时、
+邮箱后缀推荐、协议勾选、登录状态本地记住、退出登录），
+界面已明示演示性质，不假装接通。
+正式出售版在此替换为真实接口：
+- 手机号：POST /api/auth/sms/send {phone} 发短信验证码；
+POST /api/auth/sms/login {phone, code}
+- 邮箱： POST /api/auth/email/send / login（密码或验证码）
+- 微信： 微信开放平台网站应用扫码 / 移动应用授权，
+后端用 code 换 openid 后签发会话
+- Apple： Sign in with Apple（Services ID + 后端验 id_token）
+- QQ： QQ 互联 OAuth2.0，后端用 code 换 openid
+登录成功后后端返回 {token, user:{id,name,avatar}}，前端存
+token 并同步学习进度；下方 AUTH_API 即预留的接口位。
+============================================================ */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id);}
+function showToast(msg){
+if(typeof toast === "function"){ toast(msg); return;}
+var t = $("toast"); if(!t) return;
+t.textContent = msg; t.classList.add("show");
+clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show");}, 2600);
+}
+
+/* ================= 账号状态（本地记住，游客可练） ================= */
+var AUTH_KEY = "english-pro-account-v1";
+var account = null;
+try{ account = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");}catch(e){ account = null;}
+if(account &&!account.name) account = null;
+
+/* 演示实现：本地直接生成演示账号。
+正式版把每个方法换成上面的真实接口请求，成功后调用
+setAccount({name, method, account, avatar}) 即可。 */
+var AUTH_API = {
+loginByPhone: function(phone, code, done){ done({ name:"用户" + phone.slice(-4), method:"手机号登录", account:phone.slice(0,3) + "****" + phone.slice(-4)});},
+loginByEmail: function(email, done){ done({ name:email.split("@")[0], method:"邮箱登录", account:email});},
+loginBySocial: function(provider, label, done){ done({ name:label + "演示用户", method:label + "登录（演示）", account:label + "账号"});}
+};
+
+function setAccount(acc){
+account = acc;
+try{
+if(acc) localStorage.setItem(AUTH_KEY, JSON.stringify(acc));
+else localStorage.removeItem(AUTH_KEY);
+}catch(e){}
+renderAccount();
+}
+function renderAccount(){
+var btn = $("btnAccount"), init = $("avatarInit");
+if(account){
+btn.classList.add("logged");
+init.textContent = (account.name || "用").slice(0, 1).toUpperCase();
+btn.setAttribute("aria-label", "我的账号：" + account.name);
+btn.title = account.name;
+$("gearAuthTxt").textContent = "退出登录";
+$("userMenuAva").textContent = (account.name || "用").slice(0, 1).toUpperCase();
+$("userMenuName").textContent = account.name;
+$("userMenuSub").textContent = (account.account || "") + (account.method? " · " + account.method: "");
+$("accountStatusTxt").textContent = "已登录：" + account.name + "（" + (account.account || "") + "）";
+$("proxyAccount").textContent = "退出登录";
+}else{
+btn.classList.remove("logged");
+init.textContent = "";
+btn.setAttribute("aria-label", "登录");
+btn.title = "登录";
+$("gearAuthTxt").textContent = "登录";
+$("accountStatusTxt").textContent = "未登录（游客模式，全部功能可用）";
+$("proxyAccount").textContent = "登录";
+}
+}
+function doLogout(){
+setAccount(null);
+closeMenus();
+showToast("已退出登录，学习进度仍保存在这台设备上");
+}
+function loginSuccess(acc){
+setAccount(acc);
+closeOverlay($("loginOverlay"));
+closeMenus();
+showToast("登录成功，欢迎 " + acc.name);
+}
+
+/* ================= 浮层 / 菜单开关 ================= */
+function openOverlay(ov){ ov.classList.add("show");}
+function closeOverlay(ov){ ov.classList.remove("show");}
+function isOpen(ov){ return ov.classList.contains("show");}
+function closeMenus(){
+$("gearMenu").classList.remove("show");
+$("userMenu").classList.remove("show");
+$("btnGear").setAttribute("aria-expanded", "false");
+}
+function placeMenu(menu, anchorBtn){
+var r = anchorBtn.getBoundingClientRect();
+menu.classList.add("show");
+var w = menu.offsetWidth;
+var left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12));
+menu.style.left = left + "px";
+menu.style.top = (r.bottom + 8) + "px";
+}
+function toggleMenu(menu, anchorBtn){
+var was = menu.classList.contains("show");
+closeMenus();
+if(!was){
+placeMenu(menu, anchorBtn);
+if(menu.id === "gearMenu") $("btnGear").setAttribute("aria-expanded", "true");
+}
+}
+document.addEventListener("pointerdown", function(e){
+["gearMenu", "userMenu"].forEach(function(id){
+var m = $(id);
+if(m.classList.contains("show") &&!m.contains(e.target) &&
+e.target!== $("btnGear") &&!$("btnGear").contains(e.target) &&
+e.target!== $("btnAccount") &&!$("btnAccount").contains(e.target)){
+closeMenus();
+}
+});
+});
+window.addEventListener("resize", closeMenus);
+document.addEventListener("keydown", function(e){
+if(e.key!== "Escape") return;
+if(isOpen($("confirmOverlay"))){ closeOverlay($("confirmOverlay")); return;}
+if(isOpen($("agreeOverlay"))){ closeOverlay($("agreeOverlay")); return;}
+if(isOpen($("loginOverlay"))){ closeOverlay($("loginOverlay")); return;}
+if(isOpen($("settingsOverlay"))){ closeOverlay($("settingsOverlay")); return;}
+closeMenus();
+});
+/* 点遮罩关闭（点面板内部不关） */
+[$("settingsOverlay"), $("loginOverlay"), $("agreeOverlay"), $("confirmOverlay")].forEach(function(ov){
+ov.addEventListener("pointerdown", function(e){ if(e.target === ov) closeOverlay(ov);});
+});
+
+/* ================= 设置中心：搬入现有控件 ================= */
+(function mountSettings(){
+var panel = $("settingsPanel");
+if(panel){
+var secs = panel.querySelectorAll(".set-sec");
+/* 顺序：背景颜色 / 场景筛选·搜句子 / 声音设置 */
+if(secs[0]) $("interfaceMount").appendChild(secs[0]);
+if(secs[1]) $("practiceMount").appendChild(secs[1]);
+if(secs[2]) $("audioMount").appendChild(secs[2]);
+panel.remove();
+}
+/* 按键音行 + 说明从声音设置挪到打字设置 */
+var ks = $("keySoundSel");
+if(ks){
+var row = ks.closest(".vrow");
+if(row){
+var note = row.nextElementSibling;
+$("typingMount").appendChild(row);
+if(note && note.classList.contains("vnote")) $("typingMount").appendChild(note);
+}
+}
+/* 每日目标从「我的成绩」挪到练习设置（原地留一行指引） */
+var goalSel = $("goalSel");
+if(goalSel){
+var goalRow = goalSel.closest(".goal-row");
+var heading = goalRow? goalRow.previousElementSibling: null;
+var bar = goalRow? goalRow.nextElementSibling: null;
+var mount = $("practiceMount");
+var anchor = mount.firstChild;
+if(heading && heading.classList.contains("sec-title")){
+var tip = document.createElement("p");
+tip.className = "srs-note";
+tip.textContent = "每日目标在右上角齿轮 → 学习设置里调整。";
+heading.parentNode.insertBefore(tip, heading);
+heading.style.fontSize = "15px";
+mount.insertBefore(heading, anchor);
+}
+if(goalRow) mount.insertBefore(goalRow, anchor);
+if(bar && bar.classList.contains("prog")) mount.insertBefore(bar, anchor);
+}
+})();
+
+function openSettings(group){
+closeMenus();
+openOverlay($("settingsOverlay"));
+switchGroup(group || "typing");
+syncProxies();
+}
+function switchGroup(name){
+document.querySelectorAll("#setNav button").forEach(function(b){
+b.classList.toggle("on", b.getAttribute("data-group") === name);
+});
+document.querySelectorAll(".set-group").forEach(function(g){
+g.classList.toggle("on", g.getAttribute("data-group") === name);
+});
+$("setContent").scrollTop = 0;
+}
+$("setNav").addEventListener("click", function(e){
+var b = e.target.closest("button[data-group]");
+if(b) switchGroup(b.getAttribute("data-group"));
+});
+$("btnCloseSettings").addEventListener("click", function(){ closeOverlay($("settingsOverlay"));});
+/* 搜句子点中跳句时关掉设置中心，回到练习 */
+$("setContent").addEventListener("click", function(e){
+if(e.target.closest("#searchResults.item, #searchResults button, #searchResults [data-id]")){
+closeOverlay($("settingsOverlay"));
+}
+});
+
+/* 设置中心里的入口行：代理原有按钮，状态同步显示 */
+function syncProxies(){
+var bs = $("btnSound");
+if(bs) $("proxyKeySound").textContent = bs.textContent;
+var ft = $("fsBtnTxt");
+if(ft) $("proxyFs").textContent = ft.textContent;
+var due = $("stDue");
+if(due) $("dueCountTxt").textContent = "到期 " + due.textContent + " 句（错题 + 排期复习）";
+renderAccount();
+}
+if(window.MutationObserver){
+var mo = new MutationObserver(syncProxies);
+["btnSound", "fsBtnTxt", "stDue"].forEach(function(id){
+var el = $(id);
+if(el) mo.observe(el, { childList:true, characterData:true, subtree:true});
+});
+}
+$("proxyKeySound").addEventListener("click", function(){ var b = $("btnSound"); if(b) b.click(); syncProxies();});
+$("proxyFs").addEventListener("click", function(){ var b = $("fsBtn"); if(b) b.click();});
+$("proxyDue").addEventListener("click", function(){
+closeOverlay($("settingsOverlay"));
+var b = $("btnDue"); if(b) b.click();
+});
+$("proxyErrors").addEventListener("click", function(){
+closeOverlay($("settingsOverlay"));
+var t = document.querySelector('.tab[data-tab="errors"]'); if(t) t.click();
+});
+$("proxyImport").addEventListener("click", function(){
+closeOverlay($("settingsOverlay"));
+var t = document.querySelector('.tab[data-tab="import"]'); if(t) t.click();
+});
+$("proxyDownload").addEventListener("click", function(){ var b = $("btnDownload"); if(b) b.click();});
+$("proxyAccount").addEventListener("click", function(){
+if(account){ doLogout();}
+else{ closeOverlay($("settingsOverlay")); openLogin();}
+});
+
+/* ================= 齿轮菜单 / 用户菜单动作 ================= */
+function goReport(){
+closeMenus();
+var t = document.querySelector('.tab[data-tab="stats"]'); if(t) t.click();
+}
+$("btnGear").addEventListener("click", function(){ toggleMenu($("gearMenu"), $("btnGear"));});
+$("gearMenu").addEventListener("click", function(e){
+var b = e.target.closest("button[data-act]"); if(!b) return;
+var act = b.getAttribute("data-act");
+if(act === "report"){ goReport(); return;}
+if(act === "auth"){
+closeMenus();
+if(account) doLogout(); else openLogin();
+return;
+}
+if(act === "help"){ openSettings("general"); scrollToAnchor("helpAnchor"); return;}
+if(act === "about"){ openSettings("general"); scrollToAnchor("aboutAnchor"); return;}
+openSettings(act); /* practice / audio / interface */
+});
+function scrollToAnchor(id){
+setTimeout(function(){
+var el = $(id);
+if(el) el.scrollIntoView({ block:"center", behavior:"smooth"});
+}, 60);
+}
+$("btnAccount").addEventListener("click", function(){
+if(account) toggleMenu($("userMenu"), $("btnAccount"));
+else openLogin();
+});
+$("userMenu").addEventListener("click", function(e){
+var b = e.target.closest("button[data-act]"); if(!b) return;
+var act = b.getAttribute("data-act");
+if(act === "report") goReport();
+else if(act === "settings") openSettings("typing");
+else if(act === "logout") doLogout();
+});
+
+/* ================= 登录面板 ================= */
+function openLogin(){
+closeMenus();
+openOverlay($("loginOverlay"));
+setTimeout(function(){
+var phoneOn = $("pane-phone").classList.contains("on");
+var input = phoneOn? $("loginPhone"): $("loginEmail");
+if(input && window.innerWidth > 640) input.focus({ preventScroll:true});
+}, 80);
+}
+$("loginTabs").addEventListener("click", function(e){
+var b = e.target.closest("button[data-pane]"); if(!b) return;
+document.querySelectorAll("#loginTabs button").forEach(function(x){
+var on = x === b;
+x.classList.toggle("on", on);
+x.setAttribute("aria-selected", on? "true": "false");
+});
+$("pane-phone").classList.toggle("on", b.getAttribute("data-pane") === "phone");
+$("pane-email").classList.toggle("on", b.getAttribute("data-pane") === "email");
+hideSuggest();
+});
+var emailMode = "pwd";
+$("emailModeTabs").addEventListener("click", function(e){
+var b = e.target.closest("button[data-emode]"); if(!b) return;
+emailMode = b.getAttribute("data-emode");
+document.querySelectorAll("#emailModeTabs button").forEach(function(x){
+x.classList.toggle("on", x === b);
+});
+$("emailPwdField").style.display = emailMode === "pwd"? "": "none";
+$("emailCodeField").style.display = emailMode === "code"? "": "none";
+clearErr("email");
+});
+$("btnTogglePwd").addEventListener("click", function(){
+var inp = $("loginEmailPwd");
+var show = inp.type === "password";
+inp.type = show? "text": "password";
+this.setAttribute("aria-label", show? "隐藏密码": "显示密码");
+inp.focus();
+});
+
+/* 校验与错误提示 */
+function setErr(kind, msg, boxIds){
+var hint = $(kind + "Err");
+hint.textContent = msg || "";
+hint.classList.toggle("show",!!msg);
+(boxIds || []).forEach(function(id){ $(id).classList.toggle("bad",!!msg);});
+if(msg) showToast(msg);
+}
+function clearErr(kind){
+$(kind + "Err").classList.remove("show");
+["phoneBox","phoneCodeBox","emailBox","emailPwdBox","emailCodeBox"].forEach(function(id){
+$(id).classList.remove("bad");
+});
+}
+function checkAgree(){
+if($("agreeChk").checked) return true;
+var row = $("agreeRow");
+row.classList.remove("shake");
+void row.offsetWidth;
+row.classList.add("shake");
+showToast("请先阅读并勾选同意《用户协议》和《隐私政策》");
+return false;
+}
+var PHONE_RE = /^1[3-9]\d{9}$/;
+var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+var CODE_RE = /^\d{6}$/;
+
+/* 验证码倒计时（60 秒） */
+function startCountdown(btn){
+var left = 60;
+btn.disabled = true;
+btn.textContent = "重新获取（" + left + "s）";
+var timer = setInterval(function(){
+left--;
+if(left <= 0){
+clearInterval(timer);
+btn.disabled = false;
+btn.textContent = "获取验证码";
+}else{
+btn.textContent = "重新获取（" + left + "s）";
+}
+}, 1000);
+}
+$("btnPhoneCode").addEventListener("click", function(){
+var phone = $("loginPhone").value.trim();
+if(!PHONE_RE.test(phone)){
+setErr("phone", "请输入正确的 11 位手机号", ["phoneBox"]);
+$("loginPhone").focus();
+return;
+}
+clearErr("phone");
+/* 正式版：POST /api/auth/sms/send {phone} */
+startCountdown(this);
+showToast("演示版不发真实短信，任意输入 6 位数字即可登录");
+$("loginPhoneCode").focus();
+});
+$("btnEmailCode").addEventListener("click", function(){
+var email = $("loginEmail").value.trim();
+if(!EMAIL_RE.test(email)){
+setErr("email", "请输入正确的邮箱地址", ["emailBox"]);
+$("loginEmail").focus();
+return;
+}
+clearErr("email");
+/* 正式版：POST /api/auth/email/send {email} */
+startCountdown(this);
+showToast("演示版不发真实邮件，任意输入 6 位数字即可登录");
+$("loginEmailCode").focus();
+});
+
+$("btnLoginPhone").addEventListener("click", function(){
+var phone = $("loginPhone").value.trim();
+var code = $("loginPhoneCode").value.trim();
+if(!PHONE_RE.test(phone)){ setErr("phone", "请输入正确的 11 位手机号", ["phoneBox"]); $("loginPhone").focus(); return;}
+if(!CODE_RE.test(code)){ setErr("phone", "请输入 6 位验证码", ["phoneCodeBox"]); $("loginPhoneCode").focus(); return;}
+clearErr("phone");
+if(!checkAgree()) return;
+AUTH_API.loginByPhone(phone, code, loginSuccess);
+});
+$("btnLoginEmail").addEventListener("click", function(){
+var email = $("loginEmail").value.trim();
+if(!EMAIL_RE.test(email)){ setErr("email", "请输入正确的邮箱地址", ["emailBox"]); $("loginEmail").focus(); return;}
+if(emailMode === "pwd"){
+if($("loginEmailPwd").value.length < 6){
+setErr("email", "密码至少 6 位", ["emailPwdBox"]);
+$("loginEmailPwd").focus();
+return;
+}
+}else{
+if(!CODE_RE.test($("loginEmailCode").value.trim())){
+setErr("email", "请输入 6 位邮箱验证码", ["emailCodeBox"]);
+$("loginEmailCode").focus();
+return;
+}
+}
+clearErr("email");
+if(!checkAgree()) return;
+AUTH_API.loginByEmail(email, loginSuccess);
+});
+/* 输入过滤 + 回车提交 */
+[["loginPhone", 11], ["loginPhoneCode", 6], ["loginEmailCode", 6]].forEach(function(pair){
+$(pair[0]).addEventListener("input", function(){
+this.value = this.value.replace(/\D/g, "").slice(0, pair[1]);
+});
+});
+$("loginOverlay").addEventListener("keydown", function(e){
+if(e.key!== "Enter") return;
+if(e.target.tagName!== "INPUT") return;
+e.preventDefault();
+if($("pane-phone").classList.contains("on")) $("btnLoginPhone").click();
+else $("btnLoginEmail").click();
+});
+
+/* 邮箱后缀快捷推荐：边打边推荐，点选补全 */
+var EMAIL_DOMAINS = ["qq.com","163.com","126.com","gmail.com","outlook.com","hotmail.com","sina.com","foxmail.com","icloud.com","yahoo.com"];
+var emailInput = $("loginEmail"), suggest = $("emailSuggest");
+function hideSuggest(){ suggest.classList.remove("show"); suggest.innerHTML = "";}
+function renderSuggest(){
+var v = emailInput.value.trim();
+if(!v){ hideSuggest(); return;}
+var at = v.indexOf("@");
+var local = at >= 0? v.slice(0, at): v;
+var domPart = at >= 0? v.slice(at + 1).toLowerCase(): "";
+if(!local){ hideSuggest(); return;}
+var list = EMAIL_DOMAINS.filter(function(d){
+return d.indexOf(domPart) === 0 && d!== domPart;
+}).slice(0, 8);
+if(!list.length){ hideSuggest(); return;}
+suggest.innerHTML = "";
+list.forEach(function(d){
+var b = document.createElement("button");
+b.type = "button";
+b.setAttribute("role", "option");
+b.innerHTML = "";
+b.appendChild(document.createTextNode(local));
+var span = document.createElement("span");
+span.className = "dom";
+span.textContent = "@" + d;
+b.appendChild(span);
+b.addEventListener("pointerdown", function(e){
+e.preventDefault();
+emailInput.value = local + "@" + d;
+hideSuggest();
+clearErr("email");
+var next = emailMode === "pwd"? $("loginEmailPwd"): $("loginEmailCode");
+next.focus();
+});
+suggest.appendChild(b);
+});
+suggest.classList.add("show");
+}
+emailInput.addEventListener("input", renderSuggest);
+emailInput.addEventListener("focus", renderSuggest);
+emailInput.addEventListener("blur", function(){ setTimeout(hideSuggest, 150);});
+
+/* 第三方登录：未接通如实说明，可用演示账号体验 */
+var SOCIAL = {
+wechat: { label:"微信", need:"微信登录需要接入微信开放平台（企业资质认证 + 应用审核）后才能开通"},
+apple: { label:"Apple", need:"Apple 登录需要 Apple Developer 账号配置 Sign in with Apple 后才能开通"},
+qq: { label:"QQ", need:"QQ 登录需要接入 QQ 互联（应用审核）后才能开通"}
+};
+var confirmCb = null;
+function showConfirm(title, txt, okLabel, cb){
+$("confirmTitle").textContent = title;
+$("confirmTxt").textContent = txt;
+$("confirmOk").textContent = okLabel || "确定";
+confirmCb = cb || null;
+openOverlay($("confirmOverlay"));
+}
+$("confirmCancel").addEventListener("click", function(){ closeOverlay($("confirmOverlay")); confirmCb = null;});
+$("confirmOk").addEventListener("click", function(){
+closeOverlay($("confirmOverlay"));
+var cb = confirmCb; confirmCb = null;
+if(cb) cb();
+});
+document.querySelectorAll(".social-btn").forEach(function(b){
+b.addEventListener("click", function(){
+var key = b.getAttribute("data-social");
+var s = SOCIAL[key];
+if(!checkAgree()) return;
+showConfirm(s.label + "登录",
+s.need + "，当前演示版尚未接通。可以先用演示账号体验登录后的界面，正式版接入后此处直接拉起" + s.label + "授权。",
+"演示登录",
+function(){ AUTH_API.loginBySocial(key, s.label, loginSuccess);});
+});
+});
+
+/* 用户协议 / 隐私政策 */
+var TERMS_HTML =
+"<h3>一、服务说明</h3><p>English Pro（打句子学英语）是一款通过键盘输入英文句子学习英语的练习工具，提供中译英打字、听写、语块三种练法与自适应复习。游客模式下全部练习功能可用；登录后可保留账号信息，为后续多设备同步做准备。</p>" +
+"<h3>二、账号使用</h3><p>你应使用本人合法持有的手机号、邮箱或第三方账号登录，并妥善保管账号信息。因账号保管不善造成的损失由你自行承担。不得利用本服务从事违法违规活动，不得以自动化手段批量抓取题库内容。</p>" +
+"<h3>三、学习内容</h3><p>题库句子用于个人学习练习。未经许可，不得将题库内容用于商业出版、付费课程等营利目的。</p>" +
+"<h3>四、服务变更</h3><p>我们可能根据产品迭代调整功能与界面；涉及账号与数据的重大变更会提前在应用内提示。</p>" +
+"<h3>五、免责声明</h3><p>朗读语音中包含合成音，句子分析为自动整理的参考，可能不准确，请以权威词典与教材为准。本服务按现状提供，不对学习效果作保证。</p>";
+var PRIVACY_HTML =
+"<h3>一、我们收集什么</h3><p>当前版本为本地运行：学习进度、错题本、收藏与设置保存在你这台设备的浏览器中，不上传服务器。登录演示版仅在本地保存昵称、登录方式与脱敏账号，用于显示登录状态。</p>" +
+"<h3>二、正式版账号数据</h3><p>接入后端后，手机号、邮箱或第三方账号标识仅用于登录验证与学习进度同步；验证码由短信/邮件服务商发送。我们不会出售你的个人信息。</p>" +
+"<h3>三、你的权利</h3><p>你可以随时退出登录并清除本地数据；正式版可申请注销账号，注销后账号与同步数据将被删除。</p>" +
+"<h3>四、未成年人</h3><p>未成年用户应在监护人指导下使用；监护人可通过应用内反馈渠道联系我们处理相关数据。</p>";
+function openAgree(which){
+$("agreeTitle").textContent = which === "terms"? "用户协议": "隐私政策";
+$("agreeBody").innerHTML = which === "terms"? TERMS_HTML: PRIVACY_HTML;
+$("agreeBody").scrollTop = 0;
+openOverlay($("agreeOverlay"));
+}
+$("linkTerms").addEventListener("click", function(e){ e.preventDefault(); openAgree("terms");});
+$("linkPrivacy").addEventListener("click", function(e){ e.preventDefault(); openAgree("privacy");});
+$("btnCloseAgree").addEventListener("click", function(){ closeOverlay($("agreeOverlay"));});
+
+renderAccount();
+syncProxies();
 })();
 </script>
 </body>
