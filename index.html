@@ -2663,6 +2663,18 @@ html.kb-restoring .dock{ animation:kb-fade-in .22s ease both; }
 /* 全屏时 html 是全屏元素，底色跟随当前配色，避免黑边 */
 html:fullscreen{ background:var(--bg); }
 html:-webkit-full-screen{ background:var(--bg); }
+/* 「美国高频生活用语300句」是全 App 最长的分类名（11 字）：选中它时三下拉临时重分配
+   宽度份额（分类加宽、范围与方式略收）并同步收一档字号，关闭状态下全名也完整显示、
+   不截断；切回其他分类立刻恢复原份额。只在窄屏生效（宽屏原份额本就放得下），
+   布局结构、顺序、行高全不动。核算（390px 宽）：分类 11 字约 117px + 内边距，
+   范围「按所选分类练」6 字、方式「按打卡进度」5 字在 11px 下都放得下。 */
+@media (max-width:700px){
+  .toolbar.slim.cat-long .selgroup:nth-child(1){ flex:1.62 1 0; min-width:0; }
+  .toolbar.slim.cat-long .selgroup:nth-child(2){ flex:1.02 1 0; min-width:0; }
+  .toolbar.slim.cat-long .selgroup:nth-child(3){ flex:.86 1 0; min-width:0; }
+  .toolbar.slim.cat-long .selgroup select{ font-size:11px; letter-spacing:-.02em; }
+  .toolbar.slim.cat-long .selgroup:first-child select{ padding-left:4px !important; padding-right:16px !important; }
+}
 </style>
 <style>
 /* ============================================================
@@ -5015,8 +5027,9 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
         「每日一练4」分类（新概念四册《流利英语》）：和二、三册同样的模式——课文加听力。课文逐课拿原书四册核对后按原文逐句出题，第 1 课到第 48 课全有、共 752 句（四册课文是长篇论说文，一课十几句到三十几句不等），情节、句序、句数与原文等长，不新编、不删减；只换了人名和本地地名（马特霍恩峰、瓦萨号、伽利略这类本身就是课文主题的著名地标和真实历史人物保留原名），可以对着原书逐课核对句数。每一课课文后面紧跟一课听力练习（场景标着「第几课听力」），每课 12 句、48 课共 576 句，紧扣该课的词汇和语法点新编，人名、地名另换一套。课文和听力加起来全册共 1328 句、96 课，一课接一课往下排：先打这一课的课文，再练这一课的听力，然后进下一课，打完一课自动开始下一课。
         「TED演讲」分类：六篇经典 TED 演讲按 TED 公布的原演讲逐字稿逐句整理、配中文翻译（笑声、掌声等舞台提示不计入句子）——第 1 讲肯·罗宾逊《学校扼杀创造力吗》（179 句）、第 2 讲艾米·卡迪《肢体语言塑造你自己》（155 句）、第 3 讲蒂姆·厄本《拖延症患者的大脑》（96 句）、第 4 讲布琳·布朗《脆弱的力量》（118 句）、第 5 讲安杰拉·达克沃斯《毅力：激情与坚持》（47 句）、第 6 讲马特·卡茨《三十天尝试新事物》（28 句），共 623 句。和每日一练一样按「讲」走：一句一句往下打、打完一讲自动开始下一讲、整讲连听、长按「下一课」选讲，进度按分类单独存档。连听时正在读的句子会以字幕显示在打字框里（英文 + 中文对照，见下条）。
         「日常口语」分类：共 1609 句，全部按场景分开练，一个场景一个场景往下走——日常场景 17 个（打招呼与寒暄、认识新朋友与自我介绍、问路与交通出行、购物与砍价、餐厅与点餐、打电话与发消息、看病与健康、学校与学习、工作与办公室、天气与闲聊、旅行与住酒店、银行花钱与账单、家庭日常生活、运动爱好与休闲、感谢道歉与客套、表达想法与感受、邀约与安排时间），加上原有的 13 个生活场景；工地木结构 10 个场景各 30 句（工地安全、看图纸与放线、木料与吊装、墙体搭建、屋顶与椽子、工具与设备、测量与切割、验收与质量、与工友沟通、与客户和监理沟通）；出国定居 10 个场景共 302 句（机场与入境、海关与边检、租房与住宿、银行开户与汇款、手机卡与网络、海外看医生与买药、孩子上学、找工作与面试、工地入职与安全培训、海外日常生活与社交，其中租房与住宿、找工作与面试各多一句变体说法），全分类共 50 个场景。和每日一练一样按「场景」走：一句一句往下打、打完一个场景自动开始下一个场景、每句都标着本场景共几句；练习卡里的连听条是「上一场景 / 听当前场景 / 下一场景」，可以整场景连听，长按「下一场景」弹出场景列表，点哪个场景就跳到哪个场景练；也可以在右上角齿轮「设置中心 · 练习设置」的场景筛选里只选一个场景反复练。进度按分类单独存档。
+        「美国高频生活用语300句」分类：美国人日常生活中天天用得上的高频口语，全部原创编写、短句为主、张口就能用，不收商务书面语和考试句型。按生活场景分 10 组、每组 30 句共 300 句——见面打招呼、在家日常、吃饭点餐、购物结账、出门交通、打电话发消息、身体不舒服、租房与办事、跟人打交道、感受与请求。急着提升口语就练这个：和日常口语一样按「场景」一个一个往下打、打完一组自动开始下一组、整组连听、长按「下一场景」选组跳转，进度按分类单独存档。
         「经典英文歌」分类：七首常用经典英文歌——卡朋特乐队《Yesterday Once More》、约翰·丹佛《Take Me Home, Country Roads（乡村路带我回家）》、披头士《Let It Be》、西城男孩《You Raise Me Up》、愚人花园《Lemon Tree》、艾密莉亚《Big Big World》、《音乐之声》《雪绒花》，共 77 句歌词，配中文翻译（歌词按主歌＋副歌整理，重复的副歌只收一次），和每日一练一样按「首」一首一首往下打、打完一首自动开始下一首、进度按分类单独存档。练到哪首，练习卡里就列出这首歌的全部歌词，正在练的那句高亮，点任意一句歌词直接跳到那句练；也可以用连听条整首连听朗读版、长按「下一首」选歌，点「听语音」听朗读版。歌曲只练歌词打字，不带原唱播放。
-        整课连听（每日一练1 / 每日一练2 / 每日一练3 / 每日一练4 / TED演讲 / 经典英文歌 / 日常口语）：练习卡里的连听条是横排三个按钮——「上一课」「下一课」点一下就跳到上一课/下一课的第一句打字（歌曲分类里是「上一首」「下一首」，日常口语里是「上一场景」「下一场景」、中间按钮是「听当前场景」），「下一课」长按会弹出选课列表，这个分类的每一课（第几课）都列在里面，点哪一课就跳到哪一课；中间「听当前课」点开下拉菜单选连听方式：当前单课（只听这一课一遍）、顺序所有（从这一课起按顺序听到最后一课）、当前循环（这一课反复听）、随机循环（随机抽课反复听），循环类听到点中间按钮「停止连听」为止，停下后回到停下时那一课的第一句；单课和顺序所有听完会自动回到起始课第一句，接着从第一句开始打字。连听时正在读的句子会以大字字幕直接显示在打字框里（英文 + 中文对照，读到第几句也标在字幕上）：大框不动、没有小框，下面的输入横线会先消失，读完字幕自动收起、横线恢复，接着打字。切句、切分类也会停下连听。可以先连听再打，也可以直接一句一句打，两种练法随你。
+        整课连听（每日一练1 / 每日一练2 / 每日一练3 / 每日一练4 / TED演讲 / 经典英文歌 / 日常口语 / 美国高频生活用语300句）：练习卡里的连听条是横排三个按钮——「上一课」「下一课」点一下就跳到上一课/下一课的第一句打字（歌曲分类里是「上一首」「下一首」，日常口语和美国高频生活用语300句里是「上一场景」「下一场景」、中间按钮是「听当前场景」），「下一课」长按会弹出选课列表，这个分类的每一课（第几课）都列在里面，点哪一课就跳到哪一课；中间「听当前课」点开下拉菜单选连听方式：当前单课（只听这一课一遍）、顺序所有（从这一课起按顺序听到最后一课）、当前循环（这一课反复听）、随机循环（随机抽课反复听），循环类听到点中间按钮「停止连听」为止，停下后回到停下时那一课的第一句；单课和顺序所有听完会自动回到起始课第一句，接着从第一句开始打字。连听时正在读的句子会以大字字幕直接显示在打字框里（英文 + 中文对照，读到第几句也标在字幕上）：大框不动、没有小框，下面的输入横线会先消失，读完字幕自动收起、横线恢复，接着打字。切句、切分类也会停下连听。可以先连听再打，也可以直接一句一句打，两种练法随你。
         复习是<b>自适应</b>的：系统给每句、每词单独记「记忆强度」，按你打对打错的情况推算下次出现时间——<b>打对的句子第一次 3 天后回来复习，之后记得越牢间隔越长</b>；打错的进错题本隔日重来；<b>今天打过的句子当天不会再出现</b>，尽量不重复。常错的字母和单词会在「我的成绩」里统计出来，还能一键弱项专练。
         声音默认用<b>自然优先</b>（单词、短语先用有道真人发音——真人录音；整句先用微软神经合成整句连读，默认 Ava/Libby 新一代自然音色，语调连贯、最接近真人，不再把真人录音切成小段拼接——那正是以前听着假的原因；它读不了才依次换有道整句、百度合成、分段拼接真人录音、设备合成。合成音不是真人，「更多功能」里的本句音源标识和设置里的「声音」状态都会明示本句实际播出的是真人录音还是合成音），也可以在右上角齿轮「设置中心 · 音频设置」里换成设备合成音并挑具体音色、换美音/英音、调语速；微软神经合成有九种流行音色可选（Ava 自然、Jenny 元气、Emma 温柔、Andrew/Brian 男声、Libby 英音等），设备合成音还能换元气/温柔/御姐三种音调风格。
         快捷键：Enter 下一句 · Shift+空格 提示下一个词 · Ctrl+P 听语音 · Ctrl+U 收藏。全部功能免费、不限时长、不用登录。
@@ -18032,6 +18045,330 @@ const DAILY5 = [
 ];
 DAILY5.forEach(c=> pushSent(c[0], c[1], c[2], c[3], "", "", null, c[4]));
 
+/* ---------- 美国高频生活用语300句（2026-12 新增）：美国人日常生活中天天用得上的高频口语 ----------
+   全部原创编写，短句为主、张口就能用，不收商务书面语和考试句型；按生活场景分 10 组、
+   每组 30 句共 300 句：见面打招呼 / 在家日常 / 吃饭点餐 / 购物结账 / 出门交通 /
+   打电话发消息 / 身体不舒服 / 租房与办事 / 跟人打交道 / 感受与请求。
+   英文用美式口语常用缩略（I'm / don't / can't 等），不用 gonna / wanna 这类拼写别扭的写法。
+   入库前已机械查重：300 句内部无重复，与全库已有 13013 句（含日常口语 1609 句）
+   逐句比对无一句相同（pushSent 本身也按英文去重，双保险）。追加在全部既有题库之后
+   入库，既有句子的 id 一个不变，老存档的错题 / 收藏 / 复习记录不受影响。
+   分类「美国高频生活用语300句」和日常口语同理按「场景」走（见 isSceneCat）：
+   强制按打卡进度一句一句往下打、打完一组自动接下一组、整组连听、长按选组跳转。 */
+const USA300 = [
+/* 见面打招呼 */
+["Hey, how are you doing?","嘿，你怎么样？",1,"见面打招呼","美国高频生活用语300句"],
+["I'm doing well, thanks.","我挺好的，谢谢。",1,"见面打招呼","美国高频生活用语300句"],
+["Pretty good, how about you?","还不错，你呢？",1,"见面打招呼","美国高频生活用语300句"],
+["Not bad at all.","还不错。",1,"见面打招呼","美国高频生活用语300句"],
+["Same old, same old.","老样子。",1,"见面打招呼","美国高频生活用语300句"],
+["It's been a while!","好久不见了！",1,"见面打招呼","美国高频生活用语300句"],
+["It's nice to finally meet you.","很高兴终于见到你了。",2,"见面打招呼","美国高频生活用语300句"],
+["Great to see you!","见到你真高兴！",1,"见面打招呼","美国高频生活用语300句"],
+["What have you been up to?","你最近忙什么呢？",2,"见面打招呼","美国高频生活用语300句"],
+["How's everything going?","一切都还顺利吗？",1,"见面打招呼","美国高频生活用语300句"],
+["How was your day?","你今天过得怎么样？",1,"见面打招呼","美国高频生活用语300句"],
+["Did you sleep well?","睡得好吗？",1,"见面打招呼","美国高频生活用语300句"],
+["Come on in!","快进来！",1,"见面打招呼","美国高频生活用语300句"],
+["Make yourself comfortable.","别拘束，随意点。",1,"见面打招呼","美国高频生活用语300句"],
+["Have a seat, please.","请坐。",1,"见面打招呼","美国高频生活用语300句"],
+["Can I get you something to drink?","你想喝点什么吗？",2,"见面打招呼","美国高频生活用语300句"],
+["Thanks for coming over.","谢谢你过来。",1,"见面打招呼","美国高频生活用语300句"],
+["I'm glad you're here.","你能来我很高兴。",1,"见面打招呼","美国高频生活用语300句"],
+["Sorry I'm late.","抱歉，我迟到了。",1,"见面打招呼","美国高频生活用语300句"],
+["No worries at all.","没事的，完全没关系。",1,"见面打招呼","美国高频生活用语300句"],
+["Excuse me for a second.","失陪一下。",1,"见面打招呼","美国高频生活用语300句"],
+["I'll be right back.","我马上回来。",1,"见面打招呼","美国高频生活用语300句"],
+["See you in a bit.","待会儿见。",1,"见面打招呼","美国高频生活用语300句"],
+["Catch you later!","回头见！",1,"见面打招呼","美国高频生活用语300句"],
+["Have a good one!","祝你一切顺利！",1,"见面打招呼","美国高频生活用语300句"],
+["Take it easy.","别太累了，保重。",1,"见面打招呼","美国高频生活用语300句"],
+["Say hi to your family for me.","替我向你家人问好。",2,"见面打招呼","美国高频生活用语300句"],
+["Please say hello to your parents for me.","替我向你父母问好。",2,"见面打招呼","美国高频生活用语300句"],
+["Let's stay in touch.","咱们保持联系。",1,"见面打招呼","美国高频生活用语300句"],
+["It was great talking to you.","和你聊天很开心。",2,"见面打招呼","美国高频生活用语300句"],
+/* 在家日常 */
+["Time to get up!","该起床了！",1,"在家日常","美国高频生活用语300句"],
+["I need to take a shower.","我得洗个澡。",2,"在家日常","美国高频生活用语300句"],
+["The water's still cold.","水还是凉的。",1,"在家日常","美国高频生活用语300句"],
+["Can you turn on the light?","你能开一下灯吗？",2,"在家日常","美国高频生活用语300句"],
+["Turn off the TV, please.","请把电视关了。",1,"在家日常","美国高频生活用语300句"],
+["It's getting dark outside.","外面天快黑了。",1,"在家日常","美国高频生活用语300句"],
+["Close the window, it's chilly.","关上窗户，有点凉。",1,"在家日常","美国高频生活用语300句"],
+["Open the door for me, please.","帮我开一下门。",2,"在家日常","美国高频生活用语300句"],
+["Where did you put my keys?","你把我钥匙放哪儿了？",2,"在家日常","美国高频生活用语300句"],
+["I can't find my phone.","我找不到手机了。",1,"在家日常","美国高频生活用语300句"],
+["It's on the kitchen counter.","在厨房台面上。",1,"在家日常","美国高频生活用语300句"],
+["Dinner's almost ready.","晚饭快好了。",1,"在家日常","美国高频生活用语300句"],
+["Wash your hands before eating.","吃饭前洗手。",1,"在家日常","美国高频生活用语300句"],
+["Can you set the table?","你能摆一下餐具吗？",1,"在家日常","美国高频生活用语300句"],
+["I'll do the dishes tonight.","今晚我洗碗。",1,"在家日常","美国高频生活用语300句"],
+["We're out of milk.","家里没牛奶了。",1,"在家日常","美国高频生活用语300句"],
+["We need more eggs.","我们需要再买点鸡蛋。",1,"在家日常","美国高频生活用语300句"],
+["Don't forget to take out the trash.","别忘了倒垃圾。",2,"在家日常","美国高频生活用语300句"],
+["The laundry's done.","衣服洗好了。",1,"在家日常","美国高频生活用语300句"],
+["Hang the clothes outside.","把衣服晾到外面去。",1,"在家日常","美国高频生活用语300句"],
+["The floor needs mopping.","地板该拖了。",1,"在家日常","美国高频生活用语300句"],
+["Watch your step.","小心脚下。",1,"在家日常","美国高频生活用语300句"],
+["Be careful, it's hot.","小心，烫。",1,"在家日常","美国高频生活用语300句"],
+["The kids are already asleep.","孩子们已经睡了。",1,"在家日常","美国高频生活用语300句"],
+["Keep your voice down, please.","请小声一点。",1,"在家日常","美国高频生活用语300句"],
+["I'm going to bed now.","我现在去睡觉了。",1,"在家日常","美国高频生活用语300句"],
+["Turn off the alarm for me.","帮我把闹钟关掉。",2,"在家日常","美国高频生活用语300句"],
+["Wake me up at seven.","七点叫醒我。",1,"在家日常","美国高频生活用语300句"],
+["Did you lock the front door?","你锁前门了吗？",2,"在家日常","美国高频生活用语300句"],
+["The house feels cozy tonight.","今晚家里感觉很温馨。",1,"在家日常","美国高频生活用语300句"],
+/* 吃饭点餐 */
+["I'm getting hungry.","我有点饿了。",1,"吃饭点餐","美国高频生活用语300句"],
+["What's for dinner tonight?","今晚吃什么？",1,"吃饭点餐","美国高频生活用语300句"],
+["Let's order takeout.","咱们点外卖吧。",1,"吃饭点餐","美国高频生活用语300句"],
+["Table for four, please.","四位，谢谢。",1,"吃饭点餐","美国高频生活用语300句"],
+["Can we sit by the window?","我们能坐窗边吗？",2,"吃饭点餐","美国高频生活用语300句"],
+["I'll have the chicken sandwich.","我要鸡肉三明治。",1,"吃饭点餐","美国高频生活用语300句"],
+["Can I get fries with that?","能配薯条吗？",2,"吃饭点餐","美国高频生活用语300句"],
+["Hold the onions, please.","不要洋葱，谢谢。",1,"吃饭点餐","美国高频生活用语300句"],
+["I'd like it medium rare.","我要五分熟。",1,"吃饭点餐","美国高频生活用语300句"],
+["Is this dish spicy?","这道菜辣吗？",1,"吃饭点餐","美国高频生活用语300句"],
+["Can I get a glass of water?","能给我一杯水吗？",2,"吃饭点餐","美国高频生活用语300句"],
+["Refill, please.","请续杯。",1,"吃饭点餐","美国高频生活用语300句"],
+["This tastes really good.","这个味道真不错。",1,"吃饭点餐","美国高频生活用语300句"],
+["It's a little too salty for me.","对我来说有点太咸了。",2,"吃饭点餐","美国高频生活用语300句"],
+["Can I have some ketchup?","能给我点番茄酱吗？",1,"吃饭点餐","美国高频生活用语300句"],
+["Save room for dessert.","留点肚子吃甜点。",1,"吃饭点餐","美国高频生活用语300句"],
+["I'm full, thanks.","我吃饱了，谢谢。",1,"吃饭点餐","美国高频生活用语300句"],
+["Just the check, please.","结账，谢谢。",1,"吃饭点餐","美国高频生活用语300句"],
+["I'll pay for dinner tonight.","今晚我请客。",1,"吃饭点餐","美国高频生活用语300句"],
+["Let's split it evenly.","咱们平摊吧。",1,"吃饭点餐","美国高频生活用语300句"],
+["Can I pay by card here?","这里能刷卡吗？",2,"吃饭点餐","美国高频生活用语300句"],
+["Keep the rest as a tip.","剩下的当小费吧。",2,"吃饭点餐","美国高频生活用语300句"],
+["Can you pack this up for me?","你能帮我打包吗？",2,"吃饭点餐","美国高频生活用语300句"],
+["A box for the leftovers, please.","请给我一个打包盒装剩菜。",2,"吃饭点餐","美国高频生活用语300句"],
+["Coffee to go, please.","咖啡带走，谢谢。",1,"吃饭点餐","美国高频生活用语300句"],
+["Large or small?","大杯还是小杯？",1,"吃饭点餐","美国高频生活用语300句"],
+["I'll take a large iced tea.","我要大杯冰茶。",2,"吃饭点餐","美国高频生活用语300句"],
+["Less sugar, please.","少放点糖，谢谢。",1,"吃饭点餐","美国高频生活用语300句"],
+["Breakfast is my favorite meal.","早餐是我最喜欢的一餐。",1,"吃饭点餐","美国高频生活用语300句"],
+["Help yourself to more rice.","再多吃点米饭，别客气。",1,"吃饭点餐","美国高频生活用语300句"],
+/* 购物结账 */
+["I'm looking for a winter jacket.","我在找一件冬天的外套。",2,"购物结账","美国高频生活用语300句"],
+["Does this come in other colors?","这个有其他颜色吗？",2,"购物结账","美国高频生活用语300句"],
+["What size do you wear?","你穿多大码？",1,"购物结账","美国高频生活用语300句"],
+["This one's too tight.","这件太紧了。",1,"购物结账","美国高频生活用语300句"],
+["This size fits me well.","这个尺码我穿着正好。",1,"购物结账","美国高频生活用语300句"],
+["The fitting rooms are in the back.","试衣间在后面。",2,"购物结账","美国高频生活用语300句"],
+["How much does this cost?","这个多少钱？",1,"购物结账","美国高频生活用语300句"],
+["Is there a sale going on?","现在有打折活动吗？",2,"购物结账","美国高频生活用语300句"],
+["That's a good price.","这个价格不错。",1,"购物结账","美国高频生活用语300句"],
+["I'll take two of these.","这个我要两个。",1,"购物结账","美国高频生活用语300句"],
+["Do you have a cheaper one?","有便宜一点的吗？",2,"购物结账","美国高频生活用语300句"],
+["I need a receipt, please.","请给我小票。",1,"购物结账","美国高频生活用语300句"],
+["Can I return this?","这个能退吗？",1,"购物结账","美国高频生活用语300句"],
+["I lost my receipt.","我把小票弄丢了。",1,"购物结账","美国高频生活用语300句"],
+["It stopped working yesterday.","它昨天就不工作了。",1,"购物结账","美国高频生活用语300句"],
+["I'd like a refund, please.","我想退款。",1,"购物结账","美国高频生活用语300句"],
+["Can I exchange it for a bigger one?","能换个大一号的吗？",2,"购物结账","美国高频生活用语300句"],
+["Cash or card?","现金还是刷卡？",1,"购物结账","美国高频生活用语300句"],
+["I'll pay with cash.","我付现金。",1,"购物结账","美国高频生活用语300句"],
+["Please insert your card.","请插入你的卡。",1,"购物结账","美国高频生活用语300句"],
+["Enter your PIN, please.","请输入密码。",1,"购物结账","美国高频生活用语300句"],
+["The card didn't go through.","卡没刷成功。",1,"购物结账","美国高频生活用语300句"],
+["Let me try another card.","我换张卡试试。",1,"购物结账","美国高频生活用语300句"],
+["Do you need a bag?","需要袋子吗？",1,"购物结账","美国高频生活用语300句"],
+["Paper or plastic?","纸袋还是塑料袋？",1,"购物结账","美国高频生活用语300句"],
+["I brought my own bag.","我带了自己的袋子。",1,"购物结账","美国高频生活用语300句"],
+["Where's the checkout?","收银台在哪儿？",1,"购物结账","美国高频生活用语300句"],
+["The store closes at nine.","这家店九点关门。",1,"购物结账","美国高频生活用语300句"],
+["We open at eight in the morning.","我们早上八点开门。",2,"购物结账","美国高频生活用语300句"],
+["Thanks for shopping with us.","谢谢惠顾。",1,"购物结账","美国高频生活用语300句"],
+/* 出门交通 */
+["Let's head out.","咱们出发吧。",1,"出门交通","美国高频生活用语300句"],
+["We're running late.","我们要迟到了。",1,"出门交通","美国高频生活用语300句"],
+["Hurry up, the bus is coming.","快点，公交车来了。",2,"出门交通","美国高频生活用语300句"],
+["Which bus goes downtown?","哪路公交去市中心？",1,"出门交通","美国高频生活用语300句"],
+["How long does it take to get there?","到那儿要多久？",2,"出门交通","美国高频生活用语300句"],
+["It's about a twenty-minute drive.","开车大概二十分钟。",1,"出门交通","美国高频生活用语300句"],
+["Traffic is really bad today.","今天堵车真厉害。",1,"出门交通","美国高频生活用语300句"],
+["Take the next exit.","在下一个出口下高速。",1,"出门交通","美国高频生活用语300句"],
+["Turn left at the light.","在红绿灯处左转。",1,"出门交通","美国高频生活用语300句"],
+["Go straight for two blocks.","直走两个街区。",1,"出门交通","美国高频生活用语300句"],
+["It's on your right.","就在你右边。",1,"出门交通","美国高频生活用语300句"],
+["It's right around the corner.","就在拐角处。",1,"出门交通","美国高频生活用语300句"],
+["We're almost there.","我们快到了。",1,"出门交通","美国高频生活用语300句"],
+["Park over there.","停在那边。",1,"出门交通","美国高频生活用语300句"],
+["Is parking free here?","这里停车免费吗？",1,"出门交通","美国高频生活用语300句"],
+["I'm almost out of gas.","我快没油了。",1,"出门交通","美国高频生活用语300句"],
+["The gas station is across the street.","加油站在街对面。",2,"出门交通","美国高频生活用语300句"],
+["My car broke down.","我的车抛锚了。",1,"出门交通","美国高频生活用语300句"],
+["I have a flat tire.","我车胎瘪了。",1,"出门交通","美国高频生活用语300句"],
+["Can you call a taxi for me?","你能帮我叫辆出租车吗？",2,"出门交通","美国高频生活用语300句"],
+["Drop me off at the corner.","在路口让我下车就行。",2,"出门交通","美国高频生活用语300句"],
+["What do I owe you?","我该付多少钱？",1,"出门交通","美国高频生活用语300句"],
+["Pull over right here, please.","请靠边停在这里。",1,"出门交通","美国高频生活用语300句"],
+["The train leaves at six.","火车六点出发。",1,"出门交通","美国高频生活用语300句"],
+["Which platform is it?","在哪个站台？",1,"出门交通","美国高频生活用语300句"],
+["I missed my flight.","我误机了。",1,"出门交通","美国高频生活用语300句"],
+["Where's the baggage claim?","行李提取处在哪儿？",1,"出门交通","美国高频生活用语300句"],
+["I need to check in first.","我得先办理登机手续。",2,"出门交通","美国高频生活用语300句"],
+["Window seat, please.","请给我靠窗的座位。",1,"出门交通","美国高频生活用语300句"],
+["Have a safe flight!","祝你飞行平安！",1,"出门交通","美国高频生活用语300句"],
+/* 打电话发消息 */
+["Hello, who's calling?","你好，请问哪位？",1,"打电话发消息","美国高频生活用语300句"],
+["This is Tom speaking.","我是Tom。",1,"打电话发消息","美国高频生活用语300句"],
+["Can I talk to your manager?","我能和你们经理谈谈吗？",2,"打电话发消息","美国高频生活用语300句"],
+["Hold on a moment, please.","请稍等一下。",1,"打电话发消息","美国高频生活用语300句"],
+["I'll put you through.","我给你转接过去。",1,"打电话发消息","美国高频生活用语300句"],
+["He's not here right now.","他现在不在。",1,"打电话发消息","美国高频生活用语300句"],
+["Can I leave a message?","我能留言吗？",1,"打电话发消息","美国高频生活用语300句"],
+["I'll have him call you back.","我让他给你回电话。",2,"打电话发消息","美国高频生活用语300句"],
+["I think I dialed the wrong number.","我好像拨错号码了。",2,"打电话发消息","美国高频生活用语300句"],
+["I can barely hear you.","我几乎听不清你说话。",1,"打电话发消息","美国高频生活用语300句"],
+["The signal is really bad here.","这里信号真差。",2,"打电话发消息","美国高频生活用语300句"],
+["Let me call you right back.","我马上给你回电话。",2,"打电话发消息","美国高频生活用语300句"],
+["Text me when you get home.","到家了给我发消息。",2,"打电话发消息","美国高频生活用语300句"],
+["Did you get my text?","你收到我的短信了吗？",1,"打电话发消息","美国高频生活用语300句"],
+["I'll send you the address.","我把地址发给你。",1,"打电话发消息","美国高频生活用语300句"],
+["Check your email.","看一下你的邮箱。",1,"打电话发消息","美国高频生活用语300句"],
+["I just sent it.","我刚发过去了。",1,"打电话发消息","美国高频生活用语300句"],
+["My battery is about to die.","我手机快没电了。",2,"打电话发消息","美国高频生活用语300句"],
+["I need to plug in my phone.","我得给手机充电了。",2,"打电话发消息","美国高频生活用语300句"],
+["Could I get the Wi-Fi password?","能告诉我Wi-Fi密码吗？",2,"打电话发消息","美国高频生活用语300句"],
+["The internet is down.","网络断了。",1,"打电话发消息","美国高频生活用语300句"],
+["Am I coming through clearly?","你能听清我说话吗？",1,"打电话发消息","美国高频生活用语300句"],
+["Speak up a little, please.","请大声一点。",1,"打电话发消息","美国高频生活用语300句"],
+["I'll be in a meeting all afternoon.","我整个下午都在开会。",2,"打电话发消息","美国高频生活用语300句"],
+["Call me anytime.","随时给我打电话。",1,"打电话发消息","美国高频生活用语300句"],
+["Don't call after ten.","十点以后别打电话。",1,"打电话发消息","美国高频生活用语300句"],
+["I forgot to reply.","我忘了回复。",1,"打电话发消息","美国高频生活用语300句"],
+["Thanks for getting back to me.","谢谢你的回复。",2,"打电话发消息","美国高频生活用语300句"],
+["Let's talk tomorrow.","咱们明天再谈。",1,"打电话发消息","美国高频生活用语300句"],
+["I have to go now.","我得挂了。",1,"打电话发消息","美国高频生活用语300句"],
+/* 身体不舒服 */
+["I don't feel well today.","我今天不舒服。",1,"身体不舒服","美国高频生活用语300句"],
+["I have a headache.","我头疼。",1,"身体不舒服","美国高频生活用语300句"],
+["My throat hurts.","我嗓子疼。",1,"身体不舒服","美国高频生活用语300句"],
+["I have a bad cough.","我咳得很厉害。",1,"身体不舒服","美国高频生活用语300句"],
+["I think I have a fever.","我觉得我发烧了。",2,"身体不舒服","美国高频生活用语300句"],
+["I feel dizzy.","我头晕。",1,"身体不舒服","美国高频生活用语300句"],
+["My stomach doesn't feel right.","我胃不舒服。",1,"身体不舒服","美国高频生活用语300句"],
+["I feel nauseous.","我恶心，想吐。",1,"身体不舒服","美国高频生活用语300句"],
+["My back is killing me.","我背疼得要命。",1,"身体不舒服","美国高频生活用语300句"],
+["I hurt my knee yesterday.","我昨天伤了膝盖。",1,"身体不舒服","美国高频生活用语300句"],
+["I need to see a doctor.","我得去看医生。",2,"身体不舒服","美国高频生活用语300句"],
+["Can I make an appointment?","我能预约吗？",1,"身体不舒服","美国高频生活用语300句"],
+["Is the doctor available today?","医生今天有空吗？",1,"身体不舒服","美国高频生活用语300句"],
+["It hurts when I breathe.","我呼吸的时候疼。",1,"身体不舒服","美国高频生活用语300句"],
+["I've had this pain for three days.","我疼了三天了。",2,"身体不舒服","美国高频生活用语300句"],
+["I'm allergic to some medicines.","我对一些药过敏。",1,"身体不舒服","美国高频生活用语300句"],
+["Do I need a prescription?","我需要处方吗？",1,"身体不舒服","美国高频生活用语300句"],
+["Take this twice a day.","这个一天吃两次。",1,"身体不舒服","美国高频生活用语300句"],
+["Drink plenty of water.","多喝水。",1,"身体不舒服","美国高频生活用语300句"],
+["Get some rest.","好好休息。",1,"身体不舒服","美国高频生活用语300句"],
+["You should stay in bed.","你应该卧床休息。",1,"身体不舒服","美国高频生活用语300句"],
+["I need some painkillers.","我需要点止痛药。",1,"身体不舒服","美国高频生活用语300句"],
+["Where's the nearest drugstore?","最近的药店在哪儿？",1,"身体不舒服","美国高频生活用语300句"],
+["I have health insurance.","我有医疗保险。",1,"身体不舒服","美国高频生活用语300句"],
+["Does it cover dental care?","它包含牙科吗？",1,"身体不舒服","美国高频生活用语300句"],
+["My tooth has been hurting.","我的牙一直疼。",1,"身体不舒服","美国高频生活用语300句"],
+["I didn't sleep at all last night.","我昨晚一夜没睡。",2,"身体不舒服","美国高频生活用语300句"],
+["I'm feeling much better now.","我现在感觉好多了。",1,"身体不舒服","美国高频生活用语300句"],
+["Rest up and feel better.","好好休息，早日康复。",1,"身体不舒服","美国高频生活用语300句"],
+["Call me if you need anything.","需要什么就给我打电话。",2,"身体不舒服","美国高频生活用语300句"],
+/* 租房与办事 */
+["I'm looking for a place to rent.","我在找租房。",2,"租房与办事","美国高频生活用语300句"],
+["How much is the rent?","房租多少钱？",1,"租房与办事","美国高频生活用语300句"],
+["Are utilities included?","包含水电费吗？",1,"租房与办事","美国高频生活用语300句"],
+["When can I move in?","我什么时候能搬进来？",1,"租房与办事","美国高频生活用语300句"],
+["The lease is for one year.","租期是一年。",2,"租房与办事","美国高频生活用语300句"],
+["I need to sign the lease.","我得签租约。",2,"租房与办事","美国高频生活用语300句"],
+["The deposit is one month's rent.","押金是一个月房租。",2,"租房与办事","美国高频生活用语300句"],
+["The sink is leaking.","水槽漏水了。",1,"租房与办事","美国高频生活用语300句"],
+["The heater isn't working.","暖气不工作了。",1,"租房与办事","美国高频生活用语300句"],
+["Can you send someone to fix it?","你能派人来修一下吗？",2,"租房与办事","美国高频生活用语300句"],
+["The landlord lives upstairs.","房东住在楼上。",1,"租房与办事","美国高频生活用语300句"],
+["Rent is due on the first.","房租每月一号交。",2,"租房与办事","美国高频生活用语300句"],
+["I'm moving out next month.","我下个月搬走。",1,"租房与办事","美国高频生活用语300句"],
+["I need to open a bank account.","我需要开个银行账户。",2,"租房与办事","美国高频生活用语300句"],
+["Where do I sign?","我在哪儿签字？",1,"租房与办事","美国高频生活用语300句"],
+["Fill out this form, please.","请填一下这张表。",1,"租房与办事","美国高频生活用语300句"],
+["I need a copy of my ID.","我需要一份身份证复印件。",2,"租房与办事","美国高频生活用语300句"],
+["Show me your driver's license.","请出示你的驾照。",1,"租房与办事","美国高频生活用语300句"],
+["I lost my wallet.","我钱包丢了。",1,"租房与办事","美国高频生活用语300句"],
+["I need to report it to the police.","我得报警。",2,"租房与办事","美国高频生活用语300句"],
+["Where's the post office?","邮局在哪儿？",1,"租房与办事","美国高频生活用语300句"],
+["I want to mail this package.","我想寄这个包裹。",2,"租房与办事","美国高频生活用语300句"],
+["How long will it take to arrive?","多久能到？",2,"租房与办事","美国高频生活用语300句"],
+["Your package has arrived.","你的包裹到了。",1,"租房与办事","美国高频生活用语300句"],
+["The office is closed on Sundays.","办公室周日关门。",2,"租房与办事","美国高频生活用语300句"],
+["What time do you open?","你们几点开门？",1,"租房与办事","美国高频生活用语300句"],
+["I have an appointment at two.","我两点有个预约。",2,"租房与办事","美国高频生活用语300句"],
+["Please wait in line.","请排队等候。",1,"租房与办事","美国高频生活用语300句"],
+["You're next.","轮到你了。",1,"租房与办事","美国高频生活用语300句"],
+["Everything is taken care of.","一切都办好了。",1,"租房与办事","美国高频生活用语300句"],
+/* 跟人打交道 */
+["Excuse me, can I ask you something?","打扰一下，我能问你点事吗？",2,"跟人打交道","美国高频生活用语300句"],
+["Sorry to bother you.","不好意思打扰你了。",1,"跟人打交道","美国高频生活用语300句"],
+["Thanks a lot for your help.","太感谢你的帮忙了。",2,"跟人打交道","美国高频生活用语300句"],
+["Thanks, that means a lot to me.","谢谢，这对我意义重大。",2,"跟人打交道","美国高频生活用语300句"],
+["You're very kind.","你人真好。",1,"跟人打交道","美国高频生活用语300句"],
+["That's very nice of you.","你太好了。",1,"跟人打交道","美国高频生活用语300句"],
+["I'm sorry about that.","对此我很抱歉。",1,"跟人打交道","美国高频生活用语300句"],
+["It was my fault.","是我的错。",1,"跟人打交道","美国高频生活用语300句"],
+["I didn't mean to do that.","我不是故意的。",2,"跟人打交道","美国高频生活用语300句"],
+["Please forgive me.","请原谅我。",1,"跟人打交道","美国高频生活用语300句"],
+["Don't worry about it.","没事，别担心。",1,"跟人打交道","美国高频生活用语300句"],
+["It's not a big deal.","没什么大不了的。",1,"跟人打交道","美国高频生活用语300句"],
+["Congrats on the new house!","恭喜你买了新房！",1,"跟人打交道","美国高频生活用语300句"],
+["Hope you have a great birthday!","祝你生日过得开心！",2,"跟人打交道","美国高频生活用语300句"],
+["Good luck with everything!","祝一切顺利！",1,"跟人打交道","美国高频生活用语300句"],
+["I'm so happy for you.","我真为你高兴。",1,"跟人打交道","美国高频生活用语300句"],
+["That's wonderful news!","这真是个好消息！",1,"跟人打交道","美国高频生活用语300句"],
+["I'm sorry to hear that.","听到这个我很难过。",1,"跟人打交道","美国高频生活用语300句"],
+["I hope you feel better soon.","希望你快点好起来。",2,"跟人打交道","美国高频生活用语300句"],
+["Let me know if you need help.","需要帮忙就告诉我。",2,"跟人打交道","美国高频生活用语300句"],
+["Would you like to join us?","你想加入我们吗？",2,"跟人打交道","美国高频生活用语300句"],
+["We're having dinner at seven.","我们七点吃晚饭。",1,"跟人打交道","美国高频生活用语300句"],
+["Come over this weekend.","这个周末来我家吧。",1,"跟人打交道","美国高频生活用语300句"],
+["I'd love to, thanks.","我很乐意，谢谢。",1,"跟人打交道","美国高频生活用语300句"],
+["Maybe next time.","下次吧。",1,"跟人打交道","美国高频生活用语300句"],
+["I'm afraid I have other plans.","恐怕我有别的安排。",2,"跟人打交道","美国高频生活用语300句"],
+["What time works for you?","你什么时间方便？",1,"跟人打交道","美国高频生活用语300句"],
+["Friday works for me.","周五我可以。",1,"跟人打交道","美国高频生活用语300句"],
+["Let's meet at the coffee shop.","咱们在咖啡店见吧。",2,"跟人打交道","美国高频生活用语300句"],
+["I'll see you there.","到时候见。",1,"跟人打交道","美国高频生活用语300句"],
+/* 感受与请求 */
+["I'm really tired today.","我今天真的很累。",1,"感受与请求","美国高频生活用语300句"],
+["I need a break.","我需要休息一下。",1,"感受与请求","美国高频生活用语300句"],
+["I'm so excited!","我太兴奋了！",1,"感受与请求","美国高频生活用语300句"],
+["That sounds fun.","听起来很有趣。",1,"感受与请求","美国高频生活用语300句"],
+["I'm a little nervous.","我有点紧张。",1,"感受与请求","美国高频生活用语300句"],
+["Don't be nervous.","别紧张。",1,"感受与请求","美国高频生活用语300句"],
+["I'm proud of you.","我为你骄傲。",1,"感受与请求","美国高频生活用语300句"],
+["You just made my day.","你让我今天特别开心。",1,"感受与请求","美国高频生活用语300句"],
+["I'm in a good mood today.","我今天心情很好。",2,"感受与请求","美国高频生活用语300句"],
+["I'm not in the mood.","我没心情。",1,"感受与请求","美国高频生活用语300句"],
+["I'm worried about the kids.","我担心孩子们。",1,"感受与请求","美国高频生活用语300句"],
+["Everything will be fine.","一切都会好的。",1,"感受与请求","美国高频生活用语300句"],
+["I'm confused.","我搞糊涂了。",1,"感受与请求","美国高频生活用语300句"],
+["I don't understand.","我不明白。",1,"感受与请求","美国高频生活用语300句"],
+["Could you explain that again?","你能再解释一遍吗？",1,"感受与请求","美国高频生活用语300句"],
+["What does this word mean?","这个词是什么意思？",1,"感受与请求","美国高频生活用语300句"],
+["How do you say this in English?","这个用英语怎么说？",2,"感受与请求","美国高频生活用语300句"],
+["Please speak slowly.","请说慢一点。",1,"感受与请求","美国高频生活用语300句"],
+["Can you help me with this?","你能帮我弄这个吗？",2,"感受与请求","美国高频生活用语300句"],
+["I need your help.","我需要你的帮助。",1,"感受与请求","美国高频生活用语300句"],
+["Would you mind helping me?","你介意帮我一下吗？",1,"感受与请求","美国高频生活用语300句"],
+["Could you do me a favor?","你能帮我个忙吗？",2,"感受与请求","美国高频生活用语300句"],
+["Give me a minute.","给我一分钟。",1,"感受与请求","美国高频生活用语300句"],
+["Wait for me!","等等我！",1,"感受与请求","美国高频生活用语300句"],
+["Slow down a little.","慢一点。",1,"感受与请求","美国高频生活用语300句"],
+["Be quiet, please.","请安静。",1,"感受与请求","美国高频生活用语300句"],
+["Listen to me carefully.","仔细听我说。",1,"感受与请求","美国高频生活用语300句"],
+["I agree with you.","我同意你的看法。",1,"感受与请求","美国高频生活用语300句"],
+["I don't think so.","我觉得不是这样。",1,"感受与请求","美国高频生活用语300句"],
+["That's a great idea!","这主意太棒了！",1,"感受与请求","美国高频生活用语300句"],
+];
+USA300.forEach(c=> pushSent(c[0], c[1], c[2], c[3], "", "", null, c[4]));
+
 
 /* 核心句补时态/句型（启发式，够用即可） */
 const VERBSET = new Set();
@@ -18340,7 +18677,7 @@ const UNIQUEWORDS = Object.keys(WORDCOUNT).length;
    刷新、关闭再打开都还在（只存这台设备，不上传）。
    ===================================================================== */
 const $ = id => document.getElementById(id);
-const CATS = ["小学","亲子启蒙","每日一练1","每日一练2","每日一练3","每日一练4","TED演讲","经典英文歌","初中","高中","高考","大学四级","大学六级","考研","雅思","托福","商务英语","日常口语"];
+const CATS = ["小学","亲子启蒙","每日一练1","每日一练2","每日一练3","每日一练4","TED演讲","经典英文歌","初中","高中","高考","大学四级","大学六级","考研","雅思","托福","商务英语","日常口语","美国高频生活用语300句"];
 /* 「每日一练1」= 原新概念一册奇数课课文 + 偶数课听力合并成的一个分类（第 1 课到第 144 课）；
    「每日一练2」= 新概念二册全部 96 课课文（第 1 课到第 96 课）；
    「每日一练3」= 新概念三册全部 60 课课文（第 1 课到第 60 课）；
@@ -18356,8 +18693,11 @@ const NCE_CATS = ["每日一练1", "每日一练2", "每日一练3", "每日一�
    「日常口语」同理：按「场景」一个一个走（共 50 个场景、1609 句）——强制按打卡进度
    一句一句往下打、打完一个场景自动接下一个场景、显示本场景总句数、支持整场景连听
    和按场景跳转（连听条按钮按场景换词，见 unitOfCat / midListenLabel / relabelListenBar）；
-   场景名没有课号，lessonNumOf 一律取 9999，排序走稳定排序、保持题库原顺序不变。 */
-function isNCECat(cat){ return NCE_CATS.includes(cat) || cat === "TED演讲" || cat === "经典英文歌" || cat === "日常口语"; }
+   场景名没有课号，lessonNumOf 一律取 9999，排序走稳定排序、保持题库原顺序不变。
+   「美国高频生活用语300句」同理：10 个生活场景各 30 句，按场景一个一个走，
+   连听条、选场景弹层、跨场景提示的说法与日常口语完全一致（见 isSceneCat）。 */
+function isSceneCat(cat){ return cat === "日常口语" || cat === "美国高频生活用语300句"; }
+function isNCECat(cat){ return NCE_CATS.includes(cat) || cat === "TED演讲" || cat === "经典英文歌" || isSceneCat(cat); }
 /* 旧分类名（合并前的存档里可能还留着）：读档时统一换成「每日一练1」 */
 const OLD_NCE_CATS = ["新概念一册", "新概念一册听力", "每日一练"];
 /* 从课次名（「第12课 在学校」）里取课号，取不到排到最后；合并分类按课号交错排序全靠它。
@@ -19456,18 +19796,18 @@ function lessonsOfCat(cat){
 }
 /* 按课走的分类各有自己的量词：新概念按「课」、TED 按「讲」、经典英文歌按「首」——
    连听条按钮、选课弹层、跨课提示都按当前分类换词，不再一律写「课」 */
-function unitOfCat(cat){ return cat === "经典英文歌" ? "首" : cat === "TED演讲" ? "讲" : cat === "日常口语" ? "个场景" : "课"; }
+function unitOfCat(cat){ return cat === "经典英文歌" ? "首" : cat === "TED演讲" ? "讲" : isSceneCat(cat) ? "个场景" : "课"; }
 function midListenLabel(open){
   const c = state.current ? state.current.cat : "";
   if(c === "经典英文歌") return open ? "听这首歌 ▾" : "听这首歌 ▴";
   if(c === "TED演讲") return open ? "听当前讲 ▾" : "听当前讲 ▴";
-  if(c === "日常口语") return open ? "听当前场景 ▾" : "听当前场景 ▴";
+  if(isSceneCat(c)) return open ? "听当前场景 ▾" : "听当前场景 ▴";
   return open ? "听当前课 ▾" : "听当前课 ▴";
 }
 /* 连听条三按钮 + 下拉菜单按分类换词：歌曲分类里是上一首/下一首/听这首歌，
    菜单四项也换成「首」的说法；其他分类恢复默认的「课」说法（TED 只换中间按钮，见 midListenLabel） */
 function relabelListenBar(cat){
-  const u = unitOfCat(cat), song = cat === "经典英文歌", sceneCat = cat === "日常口语";
+  const u = unitOfCat(cat), song = cat === "经典英文歌", sceneCat = isSceneCat(cat);
   const prev = $("btnPrevLesson"), next = $("btnNextLesson");
   if(prev) prev.textContent = song ? "‹ 上一首" : sceneCat ? "‹ 上一场景" : u === "讲" ? "‹ 上一讲" : "‹ 上一课";
   if(next) next.textContent = song ? "下一首 ›" : sceneCat ? "下一场景 ›" : u === "讲" ? "下一讲 ›" : "下一课 ›";
@@ -19608,7 +19948,7 @@ function openLessonPicker(){
   if(title) title.textContent = `选一${u}（${cat} · 共 ${lessons.length} ${u}）`;
   list.innerHTML = lessons.map(sc=>{
     const n = BANK.filter(x=> x.cat === cat && x.scene === sc).length;
-    return `<button type="button" class="lp-item${sc === cur.scene ? " on" : ""}" data-scene="${escapeHtml(sc)}"><span>${escapeHtml(sc)}${sc === cur.scene ? (cat === "日常口语" ? "（当前场景）" : `（当前${u}）`) : ""}</span><span class="lp-n">共 ${n} 句</span></button>`;
+    return `<button type="button" class="lp-item${sc === cur.scene ? " on" : ""}" data-scene="${escapeHtml(sc)}"><span>${escapeHtml(sc)}${sc === cur.scene ? (isSceneCat(cat) ? "（当前场景）" : `（当前${u}）`) : ""}</span><span class="lp-n">共 ${n} 句</span></button>`;
   }).join("");
   lessonPickerOpenedAt = Date.now();
   lessonPickerArmed = false;
@@ -19668,7 +20008,7 @@ async function startListen(mode){
   if(!LISTEN_MODE_NAMES[mode]) mode = "single";
   const cat = cur.cat, startScene = cur.scene;
   const u = unitOfCat(cat);
-  const NAMES = cat === "经典英文歌" ? { single: "整首单听", all: "顺序所有", loop: "本首循环", random: "随机循环" } : cat === "日常口语" ? { single: "当前场景", all: "顺序所有", loop: "本场景循环", random: "随机循环" } : LISTEN_MODE_NAMES;
+  const NAMES = cat === "经典英文歌" ? { single: "整首单听", all: "顺序所有", loop: "本首循环", random: "随机循环" }  : isSceneCat(cat) ? { single: "当前场景", all: "顺序所有", loop: "本场景循环", random: "随机循环" } : LISTEN_MODE_NAMES;
   const lessons = lessonsOfCat(cat);
   const startIx = Math.max(0, lessons.indexOf(startScene));
   cancelLessonListen();
@@ -19931,6 +20271,7 @@ function buildQueue(){
   snapshotScope();   // 先把当前范围的队列和位置存好，切回来能接着练
   const mode = $("modeSel").value, scene = $("sceneSel").value;
   const cat = $("catSel").value;
+  document.querySelector(".toolbar.slim").classList.toggle("cat-long", cat === "美国高频生活用语300句");
   const catOn = !!cat && cat!=="全部分类";
   let way = waySelValue();
   /* 「每日一练」是按课走的：选好就按课次一句一句往下走——第 1 课第一句开始，
@@ -20629,7 +20970,7 @@ function nextSentence(){
   loadCurrent();
   /* 「每日一练」跨课时明确提示：一课打完，自动开始下一课（TED 按「讲」说） */
   if(isNCECat(prevCat) && state.current && state.current.cat === prevCat && state.current.scene !== prevScene)
-    toast(prevCat === "TED演讲" ? `上一讲打完了，开始下一讲：${state.current.scene}` : prevCat === "经典英文歌" ? `上一首打完了，开始下一首：${state.current.scene}` : prevCat === "日常口语" ? `上一个场景打完了，开始下一个场景：${state.current.scene}` : `上一课打完了，开始下一课：${state.current.scene}`);
+    toast(prevCat === "TED演讲" ? `上一讲打完了，开始下一讲：${state.current.scene}` : prevCat === "经典英文歌" ? `上一首打完了，开始下一首：${state.current.scene}` : isSceneCat(prevCat) ? `上一个场景打完了，开始下一个场景：${state.current.scene}` : `上一课打完了，开始下一课：${state.current.scene}`);
   saveState();   // 位置变了立刻存档（内部有防抖），切分类/关页面都不会丢进度
 }
 function prevSentence(){
@@ -20879,7 +21220,7 @@ function renderStats(){
   $("historyBox").querySelectorAll("[data-jump]").forEach(el=> el.addEventListener("click", ()=> jumpTo(+el.getAttribute("data-jump"))));
 }
 /* ---------- 自定义导入 ---------- */
-const CATLV = { "小学":1, "亲子启蒙":1, "初中":2, "高中":3, "高考":3, "大学四级":4, "大学六级":4, "考研":4, "雅思":4, "托福":4, "商务英语":3, "日常口语":2 };
+const CATLV = { "小学":1, "亲子启蒙":1, "初中":2, "高中":3, "高考":3, "大学四级":4, "大学六级":4, "考研":4, "雅思":4, "托福":4, "商务英语":3, "日常口语":2, "美国高频生活用语300句":2 };
 function renderImport(){
   const box = $("impList");
   if(!state.customs.length){ box.innerHTML = '<div class="empty">还没有导入过句子。</div>'; return; }
