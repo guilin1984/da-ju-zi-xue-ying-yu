@@ -4596,8 +4596,8 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
       在打字区内整体居中吸收，不留大空洞、不重叠。
    2) 当前词保持可见：页尾脚本在跳词/输入时把光标行平滑
       滚进框内可见区（手机紧凑模式同样），只动框内滚动。
-   3) 输入框右下角小字弱化「已输入 x/y 词」，实时更新；
-      与紧凑模式右上角「完成」钮分处两角，不冲突。
+   3) 课内进度「x/本课总句数句」在题目下方胶囊行显示（原右下角
+      小字已撤），实时更新。
    4) 提示按钮强化：浅蓝底 + 蓝描边，与上一句拉开层级，
       仍弱于下一句实心主按钮。
    5) 按钮英文小字灰深半档（52%→64%），手机更好读，
@@ -4622,13 +4622,13 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
   scrollbar-width:thin;
   align-content:flex-start;
   align-content:safe center;
-  padding-bottom:34px; /* 右下角进度小字的预留带，末行不被压 */
+  padding-bottom:16px; /* 末行呼吸边距（课内进度已上移胶囊行，右下角不再占带） */
 }
 @media (max-width:640px){
-  .slots{ min-height:92px; padding-bottom:32px; }
+  .slots{ min-height:92px; padding-bottom:14px; }
 }
 @media (orientation:landscape) and (max-height:540px){
-  .slots{ min-height:76px; max-height:min(38dvh,220px); padding-bottom:30px; }
+  .slots{ min-height:76px; max-height:min(38dvh,220px); padding-bottom:12px; }
 }
 /* 手机紧凑模式：框同样随句高走，封顶沿用键盘上方高度的
    36%（上限 230px），题目组居中，按钮仍贴键盘上方 */
@@ -4641,23 +4641,12 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
     flex:none;
     min-height:84px;
     max-height:min(calc(var(--kb-vh,100dvh) * 0.36),230px);
-    padding-bottom:30px;
+    padding-bottom:12px;
   }
 }
 
-/* ---------- 3) 已输入进度：右下角小字弱化 ---------- */
-.word-progress{
-  position:absolute; right:12px; bottom:8px; z-index:5;
-  pointer-events:none;
-  font-size:11.5px; font-weight:500; line-height:1.3;
-  letter-spacing:.02em; font-variant-numeric:tabular-nums;
-  color:color-mix(in srgb, var(--ink2) 82%, transparent);
-  background:color-mix(in srgb, var(--stage) 84%, transparent);
-  padding:2px 8px; border-radius:999px;
-  white-space:nowrap;
-}
-.word-progress:empty{ display:none; }
-.type-stage.listening .word-progress{ visibility:hidden; }
+/* ---------- 3) 课内进度：已上移题目下方胶囊行（#mLessonPos），
+   输入框右下角不再显示；胶囊行窄屏微调见文末样式层 ---------- */
 
 /* ---------- 4) 提示按钮强化：浅蓝底 + 蓝描边 ---------- */
 .navrow .navbtn.hintbtn{
@@ -5160,6 +5149,24 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
   .panel:not(#panel-practice).show::before,
   .panel:not(#panel-practice).show::after{ content:none; }
 }
+/* ============================================================
+   课内进度胶囊层（用户定版，只加新层）：课内「8/30句」从输入框
+   右下角移到题目下方胶囊行，排在板块「15/300句」前面，顺序
+   场景 / 课内 / 板块 / 等级。两颗进度胶囊等宽数字不跳动；
+   窄屏字号内边距微收一档，四颗尽量一排，课名过长时仍按原
+   规则整行折行（课名一个字不去），不溢出。
+   ============================================================ */
+.type-stage .meta #mLessonPos,.type-stage .meta #mLessonTotal{
+  flex:none; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+@media (max-width:520px){
+  .type-stage .meta{ gap:5px; font-size:11.5px; }
+  .type-stage .meta .tag{ padding:3px 7px; }
+}
+@media (max-width:380px){
+  .type-stage .meta{ gap:4px; font-size:11px; }
+  .type-stage .meta .tag{ padding:3px 6px; }
+}
 </style>
 </head>
 <body>
@@ -5289,6 +5296,7 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
         <div class="zh-row"><span class="spk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span><div class="zh" id="zhText">加载中…</div></div>
         <div class="meta">
           <span class="tag" id="mScene">场景</span>
+          <span class="tag" id="mLessonPos" style="display:none"></span>
           <span class="tag" id="mLessonTotal" style="display:none"></span>
           <span class="tag" id="mLevel">等级</span>
         </div>
@@ -5304,7 +5312,6 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
         <div class="kb-done-row"><button type="button" class="kb-done" id="kbDone" aria-label="完成打字，收起键盘并恢复全貌">完成</button></div>
         <div class="slots-wrap">
           <div class="slots" id="slots"></div>
-          <div class="word-progress" id="wordProgress" aria-hidden="true"></div>
         </div>
         <!-- 切句动效（试用，可回退）：打对时右上角弹出的绿勾，不占位不拦点击 -->
         <div class="sent-check" id="sentCheck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -20823,7 +20830,7 @@ function loadCurrent(){
     $("zhText").textContent = "这个范围练完了，换个场景或等级继续。";
     updateListenBar(null);
     updateSongBar(null);
-    $("slots").innerHTML = ""; $("mScene").textContent="—"; $("mLessonTotal").textContent=""; $("mLessonTotal").style.display="none"; $("mLevel").textContent="—";
+    $("slots").innerHTML = ""; $("mScene").textContent="—"; $("mLessonPos").textContent=""; $("mLessonPos").style.display="none"; $("mLessonTotal").textContent=""; $("mLessonTotal").style.display="none"; $("mLevel").textContent="—";
     updateStats(); renderVoiceBadge(); renderAnalysis(); return;
   }
   if(state.pmode === "dict"){
@@ -20837,8 +20844,9 @@ function loadCurrent(){
      板块（分类）打卡顺序里是第几句、板块共几句，如美国高频「8/300句」、
      每日一练2「x/2204句」；序号口径与 buildQueue 队列一致（按课号交错、
      稳定排序同课内保持题库原序），已移除的自创句不计入分母。
-     本课内第几句在输入框右下角显示（见文末配套脚本），两处口径不同。
-     只在按课/场景走的分类显示，插在等级标签前面、同一排；其他分类不显示 */
+     本课内第几句（「8/30句」）做成胶囊排在它前面（见文末配套脚本写
+     #mLessonPos），顺序：场景 / 课内 / 板块 / 等级，两处口径不同。
+     板块胶囊只在按课/场景走的分类显示；其他分类不显示 */
   if(isNCECat(s.cat)){
     const catList = BANK.filter(x=> x.cat === s.cat && !state.removedCustoms.has(x.id))
       .sort((a, b)=> lessonNumOf(a.scene) - lessonNumOf(b.scene));
@@ -21166,7 +21174,7 @@ function scheduleErrRevert(idx, w, val){
       if(ae && ae.classList && ae.classList.contains("slot-input") && +ae.getAttribute("data-idx") === idx) placeCaretAtEnd(ae);
       else if(state.focusIdx === idx) focusSlot(idx);
     }
-    try{ document.dispatchEvent(new Event("ep-wordprogress")); }catch(e){}   // 右下角已输入词数同步
+    try{ document.dispatchEvent(new Event("ep-wordprogress")); }catch(e){}   // 课内进度胶囊同步
   }, 450);
 }
 /* 横线输入：每条横线独立处理——只判定这一条横线里的词，别的横线不受影响；
@@ -23714,7 +23722,7 @@ syncProxies();
 })();
 </script>
 <script>
-/* 输入框自适应配套：右下角「x/本课总句数句」句序实时更新 +
+/* 输入框自适应配套：题目下方课内胶囊「x/本课总句数句」句序实时更新 +
    当前词保持可见。只读词槽 DOM 的 value 计数（有输入的词
    计入），不碰判定/进度/统计逻辑；滚动只动 .slots 自己的
    scrollTop，绝不 scrollIntoView 连带整页（题目不被顶走）。
@@ -23722,14 +23730,15 @@ syncProxies();
    光标行始终滚进键盘上方的可见区。 */
 (function(){
   var slots = document.getElementById("slots");
-  var prog = document.getElementById("wordProgress");
+  var prog = document.getElementById("mLessonPos");
   if(!slots || !prog) return;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 句序（课内口径，用户定版）：右下角「3/30句」= 这一课/这一组共 30 句、
-     这是本课第 3 句。清单 = 同分类同课次（scene）的句子、题库原序即课内
-     句序；已移除的自创句不计入分母。板块总进度在题目下方胶囊显示
-     （「8/300句」，主脚本 loadCurrent 写），两处口径不同、都随切句更新。
+  /* 句序（课内口径，用户定版）：题目下方胶囊「8/30句」= 这一课/这一组
+     共 30 句、这是本课第 8 句，排在板块胶囊「15/300句」前面（顺序：
+     场景 / 课内 / 板块 / 等级），输入框右下角不再显示。清单 = 同分类
+     同课次（scene）的句子、题库原序即课内句序；已移除的自创句不计入
+     分母。板块总进度胶囊由主脚本 loadCurrent 写，两处口径不同、都随切句更新。
      只读主脚本的 state/BANK，按句 id 缓存；拿不到（异常）就留空，不显示错数。 */
   var posCacheId = null, posCacheTxt = "", lessonListCache = {};
   function lessonListOf(cat, scene){
@@ -23763,10 +23772,12 @@ syncProxies();
     var ins = slots.querySelectorAll(".slot-input");
     var txt = ins.length ? sentPosTxt() : "";
     if(prog.textContent !== txt) prog.textContent = txt;
+    var disp = txt ? "" : "none";
+    if(prog.style.display !== disp) prog.style.display = disp;
   }
 
   /* 当前词（聚焦词槽，退而取 .cur）滚进框内可见区：
-     上留 10px、下留 40px（避开右下角进度小字带） */
+     上留 10px、下留 12px（右下角小字已撤，只留呼吸边距） */
   function ensureCurrentVisible(){
     var ae = document.activeElement;
     var target = (ae && ae.classList && ae.classList.contains("slot-input") && slots.contains(ae))
@@ -23776,7 +23787,7 @@ syncProxies();
     var sr = slots.getBoundingClientRect(), er = el.getBoundingClientRect();
     var delta = 0;
     if(er.top < sr.top + 10) delta = er.top - (sr.top + 10);
-    else if(er.bottom > sr.bottom - 40) delta = er.bottom - (sr.bottom - 40);
+    else if(er.bottom > sr.bottom - 12) delta = er.bottom - (sr.bottom - 12);
     if(!delta) return;
     var top = Math.max(0, slots.scrollTop + delta);
     if(slots.scrollTo){
@@ -23797,7 +23808,7 @@ syncProxies();
      输入与粘贴更新计数并复检当前行位置 */
   slots.addEventListener("focusin", function(){ updateProgress(); scheduleEnsure(); });
   slots.addEventListener("input", function(){ updateProgress(); scheduleEnsure(); });
-  /* 错字母自动清退后主脚本发这个事件，句序小字顺带复检一次 */
+  /* 错字母自动清退后主脚本发这个事件，课内胶囊顺带复检一次 */
   document.addEventListener("ep-wordprogress", updateProgress);
   slots.addEventListener("paste", function(){
     setTimeout(function(){ updateProgress(); scheduleEnsure(); }, 0);
