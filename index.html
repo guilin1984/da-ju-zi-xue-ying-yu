@@ -2663,6 +2663,37 @@ html.kb-restoring .dock{ animation:kb-fade-in .22s ease both; }
 /* 全屏时 html 是全屏元素，底色跟随当前配色，避免黑边 */
 html:fullscreen{ background:var(--bg); }
 html:-webkit-full-screen{ background:var(--bg); }
+/* iPad Safari 全屏时左上角有系统自带的关闭 ×（浏览器 UI，网页无法去除），
+   正好压住品牌 logo。全屏 + 触屏时整页顶部让出一条，logo 下移避开 ×；
+   页面内部布局、顺序、间距全不动，退出全屏立刻恢复。桌面全屏无此 ×，不让。 */
+@media (pointer:coarse){
+  html:fullscreen .wrap{ padding-top:calc(46px + env(safe-area-inset-top, 0px)); }
+  html:-webkit-full-screen .wrap{ padding-top:calc(46px + env(safe-area-inset-top, 0px)); }
+}
+/* 沉浸全屏（真全屏不可用时的兜底，用户要求手机也能全屏）：
+   iPhone Safari 不开放网页元素全屏、Muse 内嵌框也可能没给全屏权限，
+   这两种环境点「全屏」进沉浸模式——藏品牌栏与底部导航、练习区吃满
+   可视区（浏览器地址栏是系统 UI，网页藏不掉；添加到主屏幕打开是
+   真全屏）。布局顺序、玻璃材质不动，「退出全屏」钮原位可点退出。 */
+html.immersive .brandbar, html.immersive .dock{ display:none !important; }
+html.immersive .wrap{
+  height:100vh; height:100dvh;
+  padding-bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+}
+html.immersive .wrap::after{ height:0; }
+/* 手机全屏/沉浸 + 键盘紧凑模式：练习模式行整行本被隐藏给题目腾地方，
+   但「退出全屏」必须随时够得着——只把全屏钮浮到可视区右上角，
+   模式钮与标签仍藏；非全屏的紧凑模式不浮，不添遮挡。 */
+@media (max-width:699px){
+  html.kb-compact.fs-active .pmode-row{
+    display:flex !important; position:fixed; z-index:120;
+    top:calc(var(--kb-top, 0px) + 8px); right:10px;
+    pointer-events:none;
+  }
+  html.kb-compact.fs-active .pmode-row .vlab,
+  html.kb-compact.fs-active .pmode-row .seg{ display:none !important; }
+  html.kb-compact.fs-active .fs-btn{ pointer-events:auto; }
+}
 /* 「美国高频生活用语300句」是全 App 最长的分类名（11 字）：选中它时三下拉临时重分配
    宽度份额（分类加宽、范围与方式略收）并同步收一档字号，关闭状态下全名也完整显示、
    不截断；切回其他分类立刻恢复原份额。只在窄屏生效（宽屏原份额本就放得下），
@@ -5440,14 +5471,14 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
       <details class="keys-help">
         <summary>使用说明（三种练法 · 复习规则 · 快捷键）</summary>
         三种练法（上方切换）：<b>中译英打字</b>看中文逐词打；<b>听写</b>先听女声读整句，再把听到的英文默写出来（中文先藏起来，打完才对照）；<b>语块</b>把句子拆成意群，一块一块打。
-        逐词打：直接在横线里打字（没有单独的输入框），光标打开句子就停在第一个词的横线里；一个词打对自动跳到下一个，不用按空格；<b>每条横线都能单独点进去改</b>，空格跳下一个词，退格在空横线里按会回到上一个词，粘贴一整句会自动按词分到各条横线；打对的字母立刻变绿色、整词打对也是绿色；拼错的字母立刻<b>变红色</b>，同时立刻响起一声清楚的「吱」错误提示音，「吱」完紧接着语音提示「Wrong, try again.」让你重写，改对了红色才恢复绿色、再继续——错句自动进错题本。不会打时，点「提示」或按 Shift+空格，下一个词会以淡色直接出现在它的横线里，开始打字就自动消失；点横线下方的「句子分析」能看到原句、中文意思和逐词释义（自动整理的参考，可能不准确）。
+        逐词打：直接在横线里打字（没有单独的输入框），光标打开句子就停在第一个词的横线里；一个词打对自动跳到下一个，不用按空格；<b>当前词没打完，光标不许进入下一个红线</b>（点按、空格、Tab、右方向键误触都不会跳过去），已打对的词可以点回去改，退格在空横线里按会回到上一个词，粘贴一整句会自动按词分到各条横线；打对的字母立刻变绿色、整词打对也是绿色；拼错的字母立刻<b>变红色</b>，同时立刻响起一声清楚的「吱」错误提示音，「吱」完紧接着语音提示「Wrong, try again.」，红色字母停留一下就<b>自动清掉</b>，不用按退格，接着打对的字母即可——错句自动进错题本。不会打时，点「提示」或按 Shift+空格，下一个词会以淡色直接出现在它的横线里，开始打字就自动消失；点横线下方的「句子分析」能看到原句、中文意思和逐词释义（自动整理的参考，可能不准确）。
         每按一个键是一声按键音，二十种可选：水滴（默认，柔和的「冬」声）、机械键盘、钢琴、鸟叫、哈哈、子弹声，流行的气泡、木块、金币、风铃、激光、啵啵、猫叫、游戏机八种，再加打字机、木琴、竹筒、弹簧、快门、八音盒六种，都是本机合成音（只是按键声，不读词），在右上角齿轮「设置中心 · 打字设置」里选、可以试听。打完一句按 <b>Enter</b> 进下一句；「上一句」大按钮随时能退回上一句重练；句子不会自己出声，<b>打完打对立刻朗读整句</b>，不拖时间；中途跳到别的句子，上一句的声音会马上停掉。想提前听点「听语音」。背景颜色在右上角齿轮「设置中心 · 界面设置」里选，一共 12 档：跟随系统、护眼暖纸、护眼墨绿夜，和九款大师配色——无印生成、拉姆斯灰、蓝染青花、柯布西耶沙丘、莫兰迪雾灰、索拉里日光、北欧极夜、侘寂苔石、墨黑极简（旧版里柠檬黄、中国红、草绿、薰衣草、玫瑰粉等高饱和配色已去掉）。
         「每日一练1」分类（原新概念一册的奇数课课文和偶数课听力已合并成这一个分类）：按原书一册的课次顺序一句一句出题，第 1 课到第 144 课全有——奇数课是课文、偶数课紧扣前一课的词汇和语法点新编听力练习句，一课接一课往下排，打完一课自动开始下一课；每课的篇幅跟原课文一样长（前面的课短、后面的课长），但人名、地名全部换过、句子是逐句新编的练习句，不是原版教材课文原文，跟着课次练顺序和难度即可。
         「每日一练2」分类（新概念二册）：和一册同样的模式——课文加听力。课文逐课拿原书二册核对后按原文逐句出题，第 1 课到第 96 课全有、共 1052 句，情节、句序、句数与原文等长，不新编、不删减；只换了人名和本地地名（大本钟、水晶宫、自由女神像这类本身就是课文主题的著名地标和真实历史人物保留原名），可以对着原书逐课核对句数。每一课课文后面紧跟一课听力练习（场景标着「第几课听力」），每课 12 句、96 课共 1152 句，紧扣该课的词汇和语法点新编，人名、地名另换一套。课文和听力加起来全册共 2204 句、192 课，一课接一课往下排：先打这一课的课文，再练这一课的听力，然后进下一课，打完一课自动开始下一课。
         「每日一练3」分类（新概念三册）：和二册同样的模式——课文加听力。课文逐课拿原书三册（新版）核对后按原文逐句出题，第 1 课到第 60 课全有、共 1300 句（三册课文比二册长得多，一课二三十句是常事），情节、句序、句数与原文等长，不新编、不删减；只换了人名和本地地名（泰坦尼克号、卡蒂萨克号、威拉扎诺大桥这类本身就是课文主题的著名地标、船名和真实历史人物保留原名），可以对着原书逐课核对句数。每一课课文后面紧跟一课听力练习（场景标着「第几课听力」），每课 12 句、60 课共 720 句，紧扣该课的词汇和语法点新编，人名、地名另换一套。课文和听力加起来全册共 2020 句、120 课，一课接一课往下排：先打这一课的课文，再练这一课的听力，然后进下一课，打完一课自动开始下一课。
         「每日一练4」分类（新概念四册《流利英语》）：和二、三册同样的模式——课文加听力。课文逐课拿原书四册核对后按原文逐句出题，第 1 课到第 48 课全有、共 752 句（四册课文是长篇论说文，一课十几句到三十几句不等），情节、句序、句数与原文等长，不新编、不删减；只换了人名和本地地名（马特霍恩峰、瓦萨号、伽利略这类本身就是课文主题的著名地标和真实历史人物保留原名），可以对着原书逐课核对句数。每一课课文后面紧跟一课听力练习（场景标着「第几课听力」），每课 12 句、48 课共 576 句，紧扣该课的词汇和语法点新编，人名、地名另换一套。课文和听力加起来全册共 1328 句、96 课，一课接一课往下排：先打这一课的课文，再练这一课的听力，然后进下一课，打完一课自动开始下一课。
         「TED演讲」分类：六篇经典 TED 演讲按 TED 公布的原演讲逐字稿逐句整理、配中文翻译（笑声、掌声等舞台提示不计入句子）——第 1 讲肯·罗宾逊《学校扼杀创造力吗》（179 句）、第 2 讲艾米·卡迪《肢体语言塑造你自己》（155 句）、第 3 讲蒂姆·厄本《拖延症患者的大脑》（96 句）、第 4 讲布琳·布朗《脆弱的力量》（118 句）、第 5 讲安杰拉·达克沃斯《毅力：激情与坚持》（47 句）、第 6 讲马特·卡茨《三十天尝试新事物》（28 句），共 623 句。和每日一练一样按「讲」走：一句一句往下打、打完一讲自动开始下一讲、整讲连听、长按「下一课」选讲，进度按分类单独存档。连听时正在读的句子会以字幕显示在打字框里（英文 + 中文对照，见下条）。
-        「日常口语」分类：共 1609 句，全部按场景分开练，一个场景一个场景往下走——日常场景 17 个（打招呼与寒暄、认识新朋友与自我介绍、问路与交通出行、购物与砍价、餐厅与点餐、打电话与发消息、看病与健康、学校与学习、工作与办公室、天气与闲聊、旅行与住酒店、银行花钱与账单、家庭日常生活、运动爱好与休闲、感谢道歉与客套、表达想法与感受、邀约与安排时间），加上原有的 13 个生活场景；工地木结构 10 个场景各 30 句（工地安全、看图纸与放线、木料与吊装、墙体搭建、屋顶与椽子、工具与设备、测量与切割、验收与质量、与工友沟通、与客户和监理沟通）；出国定居 10 个场景共 302 句（机场与入境、海关与边检、租房与住宿、银行开户与汇款、手机卡与网络、海外看医生与买药、孩子上学、找工作与面试、工地入职与安全培训、海外日常生活与社交，其中租房与住宿、找工作与面试各多一句变体说法），全分类共 50 个场景。和每日一练一样按「场景」走：一句一句往下打、打完一个场景自动开始下一个场景、每句都标着本场景共几句；练习卡里的连听条是「上一场景 / 听当前场景 / 下一场景」，可以整场景连听，长按「下一场景」弹出场景列表，点哪个场景就跳到哪个场景练；也可以在右上角齿轮「设置中心 · 练习设置」的场景筛选里只选一个场景反复练。进度按分类单独存档。
+        「日常口语」分类：共 1609 句，全部按场景分开练，一个场景一个场景往下走——日常场景 17 个（打招呼与寒暄、认识新朋友与自我介绍、问路与交通出行、购物与砍价、餐厅与点餐、打电话与发消息、看病与健康、学校与学习、工作与办公室、天气与闲聊、旅行与住酒店、银行花钱与账单、家庭日常生活、运动爱好与休闲、感谢道歉与客套、表达想法与感受、邀约与安排时间），加上原有的 13 个生活场景；工地木结构 10 个场景各 30 句（工地安全、看图纸与放线、木料与吊装、墙体搭建、屋顶与椽子、工具与设备、测量与切割、验收与质量、与工友沟通、与客户和监理沟通）；出国定居 10 个场景共 302 句（机场与入境、海关与边检、租房与住宿、银行开户与汇款、手机卡与网络、海外看医生与买药、孩子上学、找工作与面试、工地入职与安全培训、海外日常生活与社交，其中租房与住宿、找工作与面试各多一句变体说法），全分类共 50 个场景。和每日一练一样按「场景」走：一句一句往下打、打完一个场景自动开始下一个场景、每句都标着全分类和本场景各是第几句；练习卡里的连听条是「上一场景 / 听当前场景 / 下一场景」，可以整场景连听，长按「下一场景」弹出场景列表，点哪个场景就跳到哪个场景练；也可以在右上角齿轮「设置中心 · 练习设置」的场景筛选里只选一个场景反复练。进度按分类单独存档。
         「美国高频生活用语300句」分类：美国人日常生活中天天用得上的高频口语，全部原创编写、短句为主、张口就能用，不收商务书面语和考试句型。按生活场景分 10 组、每组 30 句共 300 句——见面打招呼、在家日常、吃饭点餐、购物结账、出门交通、打电话发消息、身体不舒服、租房与办事、跟人打交道、感受与请求。急着提升口语就练这个：和日常口语一样按「场景」一个一个往下打、打完一组自动开始下一组、整组连听、长按「下一场景」选组跳转，进度按分类单独存档。
         「经典英文歌」分类：七首常用经典英文歌——卡朋特乐队《Yesterday Once More》、约翰·丹佛《Take Me Home, Country Roads（乡村路带我回家）》、披头士《Let It Be》、西城男孩《You Raise Me Up》、愚人花园《Lemon Tree》、艾密莉亚《Big Big World》、《音乐之声》《雪绒花》，共 77 句歌词，配中文翻译（歌词按主歌＋副歌整理，重复的副歌只收一次），和每日一练一样按「首」一首一首往下打、打完一首自动开始下一首、进度按分类单独存档。练到哪首，练习卡里就列出这首歌的全部歌词，正在练的那句高亮，点任意一句歌词直接跳到那句练；也可以用连听条整首连听朗读版、长按「下一首」选歌，点「听语音」听朗读版。歌曲只练歌词打字，不带原唱播放。
         整课连听（每日一练1 / 每日一练2 / 每日一练3 / 每日一练4 / TED演讲 / 经典英文歌 / 日常口语 / 美国高频生活用语300句）：练习卡里的连听条是横排三个按钮——「上一课」「下一课」点一下就跳到上一课/下一课的第一句打字（歌曲分类里是「上一首」「下一首」，日常口语和美国高频生活用语300句里是「上一场景」「下一场景」、中间按钮是「听当前场景」），「下一课」长按会弹出选课列表，这个分类的每一课（第几课）都列在里面，点哪一课就跳到哪一课；中间「听当前课」点开下拉菜单选连听方式：当前单课（只听这一课一遍）、顺序所有（从这一课起按顺序听到最后一课）、当前循环（这一课反复听）、随机循环（随机抽课反复听），循环类听到点中间按钮「停止连听」为止，停下后回到停下时那一课的第一句；单课和顺序所有听完会自动回到起始课第一句，接着从第一句开始打字。连听时正在读的句子会以大字字幕直接显示在打字框里（英文 + 中文对照，读到第几句也标在字幕上）：大框不动、没有小框，下面的输入横线会先消失，读完字幕自动收起、横线恢复，接着打字。切句、切分类也会停下连听。可以先连听再打，也可以直接一句一句打，两种练法随你。
@@ -20802,12 +20833,27 @@ function loadCurrent(){
     $("zhText").textContent = s.zh;
   }
   $("mScene").textContent = "场景 · " + s.scene;
-  /* 本课共几句：只在「每日一练」里显示——数当前课（同分类同课次）在题库里的真实句数，
-     插在等级标签前面、同一排；其他分类没有「课」的概念，不显示这个标签 */
+  /* 板块总进度「x/板块总句数句」（用户定版）：题目下方胶囊显示当前句在整个
+     板块（分类）打卡顺序里是第几句、板块共几句，如美国高频「8/300句」、
+     每日一练2「x/2204句」；序号口径与 buildQueue 队列一致（按课号交错、
+     稳定排序同课内保持题库原序），已移除的自创句不计入分母。
+     本课内第几句在输入框右下角显示（见文末配套脚本），两处口径不同。
+     只在按课/场景走的分类显示，插在等级标签前面、同一排；其他分类不显示 */
   if(isNCECat(s.cat)){
-    const lessonTotal = BANK.filter(x=> x.cat === s.cat && x.scene === s.scene).length;
-    $("mLessonTotal").textContent = "共 " + lessonTotal + " 句";
-    $("mLessonTotal").style.display = "";
+    const catList = BANK.filter(x=> x.cat === s.cat && !state.removedCustoms.has(x.id))
+      .sort((a, b)=> lessonNumOf(a.scene) - lessonNumOf(b.scene));
+    let catIx = catList.indexOf(s), catTotal = catList.length;
+    if(catIx < 0){ /* 当前句不在板块清单里（如刚被移除的自创句）：退回含全部句的口径，仍给真数 */
+      const all = BANK.filter(x=> x.cat === s.cat);
+      catIx = all.indexOf(s); catTotal = all.length;
+    }
+    if(catIx >= 0 && catTotal){
+      $("mLessonTotal").textContent = (catIx + 1) + "/" + catTotal + "句";
+      $("mLessonTotal").style.display = "";
+    } else {
+      $("mLessonTotal").textContent = "";
+      $("mLessonTotal").style.display = "none";
+    }
   } else {
     $("mLessonTotal").textContent = "";
     $("mLessonTotal").style.display = "none";
@@ -20843,11 +20889,23 @@ function placeCaretAtEnd(inp){
   if(window.requestAnimationFrame) requestAnimationFrame(reassert);
   setTimeout(reassert, 0);
 }
+let progFocusIdx = -1;   // 程序化聚焦的目标词槽：focusin 守卫据此放行自动跳词，只拦用户点按/误触跳到未打完的词前面去
 function focusSlot(idx){
   const inp = $("slots").querySelector('.slot-input[data-idx="' + idx + '"]');
   if(!inp) return;
+  progFocusIdx = idx;
   try{ inp.focus({ preventScroll:true }); }catch(e){ inp.focus(); }
+  progFocusIdx = -1;
   placeCaretAtEnd(inp);
+}
+/* 第一个还没打对的词槽下标（-1 = 全打对/无当前句）：当前词没打完，光标不许越过它进入后面的红线 */
+function firstIncompleteIdx(){
+  const s = state.current; if(!s) return -1;
+  const words = targetWords(s);
+  for(let i = 0; i < words.length; i++){
+    if(((state.typedWords[i] || "")).toLowerCase() !== words[i].toLowerCase()) return i;
+  }
+  return -1;
 }
 function wordMismatch(word, typed){ return !!typed && !word.toLowerCase().startsWith((typed||"").toLowerCase()); }
 /* 大小写：判定本来就不分大小写（各处都是 toLowerCase 比较），显示与答案对齐——
@@ -21069,7 +21127,50 @@ function flagSentenceError(word, typed, idx){
   if(!state.resultRecorded){ state.resultRecorded = true; recordResult(false, s, true); }
   updateStats();
 }
-/* 横线输入：每条横线独立处理——只判定这一条横线里的词，别的横线不受影响，可随时点任意一条改 */
+/* 打错字母自动清退：错字母先标红停留约 0.45 秒让用户看清错在哪，然后自动删到
+   已打对的前缀为止，不用按退格清退。判定与错题记录在打错当下照旧完成，清退
+   只是把错字母拿走。停留期间用户自己退格/改对/换句，计时器核对内容对不上就
+   不动手；期间继续打字会重新计时。清退后正好凑成整词（如多打一个字母）则
+   按打对处理：跳下一词 / 整句完成判定照常。 */
+const errRevertTimers = {};
+function correctPrefixLen(w, val){
+  let i = 0;
+  while(i < val.length && i < w.length && val[i].toLowerCase() === w[i].toLowerCase()) i++;
+  return i;
+}
+function scheduleErrRevert(idx, w, val){
+  const sentId = state.current ? state.current.id : null;
+  clearTimeout(errRevertTimers[idx]);
+  errRevertTimers[idx] = setTimeout(()=>{
+    if(!state.current || state.current.id !== sentId || state.completed) return;
+    if((state.typedWords[idx] || "") !== val) return;   // 用户已自己改动，不插手
+    const keep = val.slice(0, correctPrefixLen(w, val));
+    state.typedWords[idx] = keep;
+    const words = targetWords(state.current);
+    if(keep && keep.toLowerCase() === w.toLowerCase()){
+      $("wordStatus").textContent = `✓「${w}」打对了`;
+      $("wordStatus").className = "word-status ok";
+      if(idx < words.length - 1 && state.focusIdx === idx){
+        state.focusIdx = idx + 1;
+        renderSlots();
+        focusSlot(idx + 1);
+      } else renderSlots();
+      checkComplete(false);
+    } else {
+      if($("wordStatus").className.includes("bad")){
+        $("wordStatus").textContent = "看中文，直接在上面的横线里逐词打字。";
+        $("wordStatus").className = "word-status";
+      }
+      renderSlots();
+      const ae = document.activeElement;
+      if(ae && ae.classList && ae.classList.contains("slot-input") && +ae.getAttribute("data-idx") === idx) placeCaretAtEnd(ae);
+      else if(state.focusIdx === idx) focusSlot(idx);
+    }
+    try{ document.dispatchEvent(new Event("ep-wordprogress")); }catch(e){}   // 右下角已输入词数同步
+  }, 450);
+}
+/* 横线输入：每条横线独立处理——只判定这一条横线里的词，别的横线不受影响；
+   点按只能回到已打对的词或当前词，当前词没打完不许跳到后面的红线（见 focusin 守卫） */
 function handleSlotInput(e){
   const inp = e.target;
   if(!inp.classList || !inp.classList.contains("slot-input")) return;
@@ -21088,15 +21189,17 @@ function handleSlotInput(e){
   state.typedWords[idx] = val;
   state.focusIdx = idx;
   const grew = val.length > old.length;
-  /* 正在打的词一旦和目标对不上：错误字母立刻标红（镜像层逐字上色）+ 警报音 + 错误提示声 + 进错题本 */
+  /* 正在打的词一旦和目标对不上：错误字母立刻标红（镜像层逐字上色）+ 警报音 + 错误提示声 + 进错题本；
+     红字母停留一下自动清退（scheduleErrRevert），不用退格，接着打对的字母即可 */
   if(val && wordMismatch(w, val)){
     playAlarmSound();
     playErrorSound();
     flagSentenceError(w, val, idx);
-    $("wordStatus").textContent = `✗「${val}」拼错了，改对再继续。`;
+    $("wordStatus").textContent = `✗「${val}」拼错了，错字母会自动清掉，接着打。`;
     $("wordStatus").className = "word-status bad";
     $("feedback").textContent = ""; $("feedback").className = "feedback";
     renderSlots(idx);
+    scheduleErrRevert(idx, w, val);
     return;
   }
   /* 这个词刚打对：读出这个词；不是最后一个词就自动跳到下一条横线 */
@@ -21141,13 +21244,19 @@ function handleSlotKeydown(e){
     if(e.shiftKey){ $("btnHint").click(); return; }
     if(state.completed) return;
     const val = state.typedWords[idx] || "", w = words[idx];
-    if(val && w && val.toLowerCase() !== w.toLowerCase()){
-      playAlarmSound();
-      playErrorSound();
-      flagSentenceError(w, val, idx);
-      $("wordStatus").textContent = `✗「${val}」拼错了，改对再继续。`;
-      $("wordStatus").className = "word-status bad";
-      renderSlots(idx);
+    /* 当前红线没打完（空着/没打对）误触空格：光标留在本词，不许进入下一个红线 */
+    if(!val || !w || val.toLowerCase() !== w.toLowerCase()){
+      if(val && w){
+        playAlarmSound();
+        playErrorSound();
+        flagSentenceError(w, val, idx);
+        $("wordStatus").textContent = wordMismatch(w, val)
+          ? `✗「${val}」拼错了，错字母会自动清掉，接着打。`
+          : `✗「${val}」还没打完，打完这个词再继续。`;
+        $("wordStatus").className = "word-status bad";
+        renderSlots(idx);
+        if(wordMismatch(w, val)) scheduleErrRevert(idx, w, val);
+      }
       return;
     }
     if(idx < words.length - 1){ state.focusIdx = idx + 1; renderSlots(); focusSlot(idx + 1); }
@@ -21167,8 +21276,22 @@ function handleSlotKeydown(e){
     if((inp.selectionStart || 0) === 0 && idx > 0){ e.preventDefault(); state.focusIdx = idx - 1; focusSlot(idx - 1); }
     return;
   }
+  if(e.key === "Tab"){
+    /* Tab 同空格口径：当前词打对了才进下一个红线，没打完误触 Tab 光标不动；
+       Shift+Tab 回上一个词照常。拦下默认焦点游走，免得跳出输入区找不回来 */
+    e.preventDefault();
+    if(state.completed) return;
+    if(e.shiftKey){ if(idx > 0){ state.focusIdx = idx - 1; focusSlot(idx - 1); } return; }
+    const val = state.typedWords[idx] || "", w = words[idx];
+    if(w && val.toLowerCase() === w.toLowerCase() && idx < words.length - 1){ state.focusIdx = idx + 1; renderSlots(); focusSlot(idx + 1); }
+    return;
+  }
   if(e.key === "ArrowRight"){
-    if((inp.selectionStart || 0) >= inp.value.length && idx < words.length - 1){ e.preventDefault(); state.focusIdx = idx + 1; focusSlot(idx + 1); }   // 光标回下一词内容末尾，不停最前面（停前面打字会把字母插反）
+    /* 光标在内容末尾且本词已打对才进下一词；本词没打完误触右键，光标留在本词 */
+    const val = state.typedWords[idx] || "", w = words[idx];
+    if((inp.selectionStart || 0) >= inp.value.length && idx < words.length - 1
+       && w && val.toLowerCase() === w.toLowerCase()){ e.preventDefault(); state.focusIdx = idx + 1; focusSlot(idx + 1); }   // 光标回下一词内容末尾，不停最前面（停前面打字会把字母插反）
+    else if((inp.selectionStart || 0) >= inp.value.length) e.preventDefault();
     return;
   }
 }
@@ -21199,10 +21322,11 @@ function handleSlotPaste(e){
     playAlarmSound();
     playErrorSound();
     flagSentenceError(bw, bv, firstBad);
-    $("wordStatus").textContent = `✗「${bv}」拼错了，改对再继续。`;
+    $("wordStatus").textContent = `✗「${bv}」拼错了，错字母会自动清掉，接着打。`;
     $("wordStatus").className = "word-status bad";
     renderSlots(firstBad);
     focusSlot(firstBad);
+    scheduleErrRevert(firstBad, bw, bv);
     return;
   }
   renderSlots();
@@ -21808,6 +21932,13 @@ $("slots").addEventListener("focusin", e=>{
   const inp = e.target;
   if(!inp.classList || !inp.classList.contains("slot-input")) return;
   const idx = +inp.getAttribute("data-idx");
+  /* 用户点按/误触跳词守卫：当前词没打完时，点后面的红线光标不许过去，
+     拉回第一个没打对的词；已打对的词和当前词随便点（回改照常）。
+     程序化聚焦（自动跳词/提示/换句，progFocusIdx 标记）不受此限。 */
+  if(!state.completed && progFocusIdx !== idx){
+    const fb = firstIncompleteIdx();
+    if(fb >= 0 && idx > fb){ state.focusIdx = fb; focusSlot(fb); return; }
+  }
   state.focusIdx = idx;
   placeCaretAtEnd(inp);   // 聚焦即光标回内容末尾（iPad 点词槽左侧光标停最前面会把字母打反）
   $("slots").querySelectorAll(".slot-input").forEach(el=> el.classList.toggle("cur", +el.getAttribute("data-idx") === idx && !state.completed));
@@ -21816,7 +21947,12 @@ $("slots").addEventListener("focusin", e=>{
 });
 $("slots").addEventListener("click", e=>{
   if(e.target === $("slots")) focusSlot(state.focusIdx || 0);   // 点横线之间的空隙：焦点回到当前横线
-  else if(e.target.classList && e.target.classList.contains("slot-input")) placeCaretAtEnd(e.target);   // 点词槽任意位置光标都回末尾（点按定位在 focusin 之后，这里再兜一次）
+  else if(e.target.classList && e.target.classList.contains("slot-input")){
+    const idx = +e.target.getAttribute("data-idx");
+    const fb = state.completed ? -1 : firstIncompleteIdx();
+    if(fb >= 0 && idx > fb) focusSlot(fb);   // 点了没打完的词后面的红线：光标拉回当前词（与 focusin 守卫同口径）
+    else placeCaretAtEnd(e.target);   // 点词槽任意位置光标都回末尾（点按定位在 focusin 之后，这里再兜一次）
+  }
 });
 document.addEventListener("pointerdown", ensureAudio, { once:false });
 $("btnAna").addEventListener("click", ()=>{
@@ -22660,7 +22796,7 @@ document.addEventListener("click", e=>{
    不再按能力检测隐藏（iframe 未开全屏权限时 fullscreenEnabled
    为 false，之前按钮被藏，用户无从实测）；点击照常尝试，
    失败（无 API / 同步抛错 / Promise reject / fullscreenerror /
-   静默无反应）弹 toast 说明原因，不静默。fullscreenchange
+   静默无反应）进沉浸全屏兜底（手机也能全屏练）并弹 toast 如实说明。fullscreenchange
    同步图标/文案，含系统手势/Esc 退出。进入/退出不触碰
    题库与进度状态。 */
 (function(){
@@ -22671,7 +22807,17 @@ document.addEventListener("click", e=>{
   var ic = document.getElementById("fsBtnIc");
   var ICON_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
   var ICON_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
-  function isFs(){ return !!(doc.fullscreenElement || doc.webkitFullscreenElement); }
+  function isRealFs(){ return !!(doc.fullscreenElement || doc.webkitFullscreenElement); }
+  /* 沉浸全屏兜底：iPhone Safari 没有元素全屏 API、内嵌框没给权限时，
+     点全屏不只弹一句失败就完事——切沉浸模式（藏品牌栏/底部导航、
+     练习区吃满可视区，样式见 .immersive），退出钮原位退出。 */
+  var immersive = false;
+  function setImmersive(on){
+    immersive = !!on;
+    root.classList.toggle("immersive", immersive);
+    sync();
+  }
+  function isFs(){ return isRealFs() || immersive; }
   function showToast(msg){
     if(typeof toast === "function"){ toast(msg); return; }
     var t = doc.getElementById("toast");
@@ -22682,6 +22828,11 @@ document.addEventListener("click", e=>{
     t._h = setTimeout(function(){ t.classList.remove("show"); }, 2600);
   }
   var pendingTimer = null, pendingWant = null, pendingTold = false;
+  /* 全屏意图：只有明确点「退出全屏」按钮才算想退出。iPad Safari 全屏下点按
+     输入区光标/弹键盘会把全屏顶掉（系统行为），意图还在时自动恢复一次，
+     每次点按最多恢复一次防死循环；系统手势/×/Esc 退出（非点输入区触发）
+     照常生效不恢复。 */
+  var fsIntent = false, explicitExit = false, lastSlotTapAt = 0, refocusAfterFs = false;
   function clearPending(){
     if(pendingTimer) clearTimeout(pendingTimer);
     pendingTimer = null; pendingWant = null;
@@ -22690,6 +22841,13 @@ document.addEventListener("click", e=>{
     clearPending();
     if(pendingTold) return;
     pendingTold = true;
+    /* 真全屏被拒/无反应：不让用户白点，进沉浸全屏兜底并如实说明 */
+    if(wantFs && !isRealFs()){
+      fsIntent = true;
+      setImmersive(true);
+      showToast("此环境不允许网页真全屏，已切沉浸全屏；添加到主屏幕打开可真全屏");
+      return;
+    }
     var detail = err && err.name ? "（" + err.name + "）" : "";
     showToast(msg || (wantFs
       ? "没能进入全屏：此环境不允许全屏" + detail
@@ -22697,19 +22855,32 @@ document.addEventListener("click", e=>{
     sync();
   }
   function sync(){
+    if(isRealFs() && immersive){ immersive = false; root.classList.remove("immersive"); }
     var on = isFs();
     if(txt) txt.textContent = on ? "退出全屏" : "全屏";
     if(ic) ic.innerHTML = on ? ICON_OUT : ICON_IN;
     btn.setAttribute("aria-label", on ? "退出全屏" : "进入全屏");
     btn.classList.toggle("is-fs", on);
+    root.classList.toggle("fs-active", on);   /* 键盘紧凑时浮出退出钮靠它（见样式层） */
   }
   btn.addEventListener("click", function(){
+    /* 沉浸模式下点按钮 = 退出沉浸，不走真全屏退出流程 */
+    if(immersive && !isRealFs()){
+      fsIntent = false; explicitExit = true;
+      setImmersive(false);
+      return;
+    }
     var wantFs = !isFs();
+    fsIntent = wantFs;
+    explicitExit = !wantFs;
     var req = root.requestFullscreen || root.webkitRequestFullscreen;
     var exitFn = doc.exitFullscreen || doc.webkitExitFullscreen;
     pendingTold = false;
     if(wantFs && !req){
-      fail(true, null, "没能进入全屏：这个浏览器不支持网页全屏");
+      /* iPhone Safari 等没有元素全屏 API：直接进沉浸全屏（手机也能全屏练），
+         不再只弹「不支持」把用户晾着 */
+      pendingTold = false;
+      fail(true, null);
       return;
     }
     if(!wantFs && !exitFn){
@@ -22733,7 +22904,40 @@ document.addEventListener("click", e=>{
       }
     }catch(e){ fail(wantFs, e); }
   });
-  function onChange(){ clearPending(); sync(); }
+  doc.addEventListener("pointerdown", function(e){
+    if(!isRealFs()) return;
+    var t = e.target;
+    if(t && t.closest && t.closest(".slots-wrap,.slot-input")) lastSlotTapAt = Date.now();
+  }, true);
+  function onChange(){
+    clearPending();
+    if(isRealFs()){
+      sync();
+      if(refocusAfterFs){
+        refocusAfterFs = false;
+        var cur = doc.querySelector(".slot-input.cur");
+        if(cur && doc.activeElement !== cur){ try{ cur.focus({ preventScroll:true }); }catch(e){ cur.focus(); } }
+      }
+      return;
+    }
+    if(fsIntent && !explicitExit && Date.now() - lastSlotTapAt < 1500){
+      lastSlotTapAt = 0;   // 一次点按只恢复一次，恢复后又被顶掉就停手，不跟系统打架
+      var req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if(req){
+        refocusAfterFs = true;
+        try{
+          var p = req.call(root);
+          if(p && p.then) p.then(function(){ sync(); }, function(){ fsIntent = false; refocusAfterFs = false; sync(); });
+          setTimeout(function(){ if(refocusAfterFs && !isRealFs()){ fsIntent = false; refocusAfterFs = false; sync(); } }, 900);
+          sync();
+          return;
+        }catch(e){ fsIntent = false; refocusAfterFs = false; }
+      } else fsIntent = false;
+    } else if(!explicitExit){
+      fsIntent = false;   // 系统手势/×/Esc 退出：尊重用户，不自动恢复
+    }
+    sync();
+  }
   doc.addEventListener("fullscreenchange", onChange);
   doc.addEventListener("webkitfullscreenchange", onChange);
   doc.addEventListener("fullscreenerror", function(){
@@ -22792,7 +22996,7 @@ document.addEventListener("click", e=>{
       <div class="set-content" id="setContent">
         <section class="set-group" data-group="typing" id="group-typing">
           <div class="group-title">打字设置</div>
-          <p class="ep-note">逐词打字：打对的字母立刻变绿，拼错立刻变红并提示重写；空格跳到下一个词，退格在空横线里按会回到上一个词，粘贴一整句会自动按词分到各条横线。设置改完自动保存。</p>
+          <p class="ep-note">逐词打字：打对的字母立刻变绿，拼错立刻变红、停留一下自动清掉不用退格；当前词没打完光标不许进入下一个红线，打对自动跳下一个，退格在空横线里按会回到上一个词，粘贴一整句会自动按词分到各条横线。设置改完自动保存。</p>
           <div class="ep-row">
             <div class="r-txt"><div class="r-title">按键音</div><div class="r-sub">每按一个键响一声，二十种音色在下面选</div></div>
             <button type="button" class="btn" id="proxyKeySound">按键音：开</button>
@@ -23510,7 +23714,7 @@ syncProxies();
 })();
 </script>
 <script>
-/* 输入框自适应配套：右下角「已输入 x/y 词」实时计数 +
+/* 输入框自适应配套：右下角「x/本课总句数句」句序实时更新 +
    当前词保持可见。只读词槽 DOM 的 value 计数（有输入的词
    计入），不碰判定/进度/统计逻辑；滚动只动 .slots 自己的
    scrollTop，绝不 scrollIntoView 连带整页（题目不被顶走）。
@@ -23522,12 +23726,42 @@ syncProxies();
   if(!slots || !prog) return;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* 句序（课内口径，用户定版）：右下角「3/30句」= 这一课/这一组共 30 句、
+     这是本课第 3 句。清单 = 同分类同课次（scene）的句子、题库原序即课内
+     句序；已移除的自创句不计入分母。板块总进度在题目下方胶囊显示
+     （「8/300句」，主脚本 loadCurrent 写），两处口径不同、都随切句更新。
+     只读主脚本的 state/BANK，按句 id 缓存；拿不到（异常）就留空，不显示错数。 */
+  var posCacheId = null, posCacheTxt = "", lessonListCache = {};
+  function lessonListOf(cat, scene){
+    var removedN = (state.removedCustoms && state.removedCustoms.size) || 0;
+    var key = cat + "|" + scene + "|" + BANK.length + "|" + removedN;
+    if(lessonListCache.key === key) return lessonListCache.list;
+    var list = BANK.filter(function(x){
+      return x.cat === cat && x.scene === scene &&
+        !(state.removedCustoms && state.removedCustoms.has(x.id));
+    });
+    lessonListCache = { key: key, list: list };
+    return list;
+  }
+  function sentPosTxt(){
+    try{
+      if(typeof state === "undefined" || !state.current || typeof BANK === "undefined") return "";
+      var cur = state.current;
+      if(posCacheId === cur.id) return posCacheTxt;
+      var list = lessonListOf(cur.cat, cur.scene);
+      var ix = list.indexOf(cur);
+      if(ix < 0){ /* 当前句不在本课清单里（如刚被移除的自创句）：退回含全部句的口径，仍给真数 */
+        list = BANK.filter(function(x){ return x.cat === cur.cat && x.scene === cur.scene; });
+        ix = list.indexOf(cur);
+      }
+      posCacheId = cur.id;
+      posCacheTxt = (ix >= 0 && list.length) ? ((ix + 1) + "/" + list.length + "句") : "";
+      return posCacheTxt;
+    }catch(e){ return ""; }
+  }
   function updateProgress(){
     var ins = slots.querySelectorAll(".slot-input");
-    if(!ins.length){ prog.textContent = ""; return; }
-    var done = 0;
-    for(var i = 0; i < ins.length; i++) if((ins[i].value || "").trim()) done++;
-    var txt = "已输入 " + done + "/" + ins.length + " 词";
+    var txt = ins.length ? sentPosTxt() : "";
     if(prog.textContent !== txt) prog.textContent = txt;
   }
 
@@ -23563,6 +23797,8 @@ syncProxies();
      输入与粘贴更新计数并复检当前行位置 */
   slots.addEventListener("focusin", function(){ updateProgress(); scheduleEnsure(); });
   slots.addEventListener("input", function(){ updateProgress(); scheduleEnsure(); });
+  /* 错字母自动清退后主脚本发这个事件，句序小字顺带复检一次 */
+  document.addEventListener("ep-wordprogress", updateProgress);
   slots.addEventListener("paste", function(){
     setTimeout(function(){ updateProgress(); scheduleEnsure(); }, 0);
   });
@@ -23576,9 +23812,49 @@ syncProxies();
       scheduleEnsure();
     }).observe(slots, { childList: true });
   }
-  /* 旋转/改窗口后行高与框高都变，当前行重新对齐 */
+  /* 旋转/改窗口后行高与框高都变，当前行重新对齐。
+     横竖切换时若光标正停在词槽里却被系统丢掉（activeElement 回到 body），
+     旋转稳定后把焦点送回原词槽、光标回内容末尾；用户主动收键盘后旋转
+     不抢焦点（旋转瞬间没聚焦就不恢复）。 */
   window.addEventListener("resize", scheduleEnsure);
-  window.addEventListener("orientationchange", function(){ setTimeout(scheduleEnsure, 300); });
+  window.addEventListener("orientationchange", function(){
+    var ae = document.activeElement;
+    var wasSlot = (ae && ae.classList && ae.classList.contains("slot-input") && slots.contains(ae)) ? ae : null;
+    setTimeout(function(){
+      scheduleEnsure();
+      if(wasSlot && document.activeElement !== wasSlot && slots.contains(wasSlot)){
+        try{ wasSlot.focus({ preventScroll: true }); }catch(e){ wasSlot.focus(); }
+        var len = wasSlot.value.length;
+        try{ wasSlot.setSelectionRange(len, len); }catch(e){}
+        scheduleEnsure();
+      }
+    }, 350);
+  });
+
+  /* Pad / 手机横屏弹键盘：宽度 >699 不进手机紧凑模式，键盘会盖住下半屏。
+     visualViewport 变矮时把当前词槽滚进键盘上方的可见区（只滚 .wrap
+     自己的 scrollTop）；键盘收起高度恢复后不主动滚回，用户位置不被抢。
+     手机竖屏紧凑模式已有整套处理，这里跳过不打架。 */
+  if(window.visualViewport){
+    var vvTimer = null;
+    window.visualViewport.addEventListener("resize", function(){
+      clearTimeout(vvTimer);
+      vvTimer = setTimeout(function(){
+        if(document.documentElement.classList.contains("kb-compact")) return;
+        var ae = document.activeElement;
+        if(!ae || !ae.classList || !ae.classList.contains("slot-input") || !slots.contains(ae)) return;
+        var wrap = document.querySelector(".wrap");
+        if(!wrap) return;
+        var vv = window.visualViewport;
+        var r = ae.getBoundingClientRect();
+        var topLimit = (vv.offsetTop || 0) + 8;
+        var bottomLimit = (vv.offsetTop || 0) + vv.height - 16;
+        if(r.bottom > bottomLimit) wrap.scrollTop += (r.bottom - bottomLimit);
+        else if(r.top < topLimit) wrap.scrollTop -= (topLimit - r.top);
+        scheduleEnsure();
+      }, 120);
+    });
+  }
 
   updateProgress();
 })();
