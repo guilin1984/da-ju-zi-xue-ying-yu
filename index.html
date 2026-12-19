@@ -5167,6 +5167,24 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
   .type-stage .meta{ gap:4px; font-size:11px; }
   .type-stage .meta .tag{ padding:3px 6px; }
 }
+/* ============================================================
+   「完成」钮移出输入框层（真机反馈：钮浮在框内右上角，
+   长句换行到右上角时会遮挡词槽横线和字母）。紧凑模式下
+   改为框外上方独立一行、右对齐，与胶囊行和输入框各占
+   各的位置，绝不压任何横线和字；新增的约 40px 高度从
+   输入框封顶高度里等量收回（长句仍只在框内滚动），
+   题目+输入+三按钮在键盘上方同屏的布局不变。功能、
+   文案、非紧凑模式（Pad/桌面不显示）一律不动。
+   ============================================================ */
+@media (max-width:699px){
+  html.kb-compact .kb-done-row{ height:auto; margin-bottom:0; }
+  html.kb-compact .kb-done{ transform:none; margin-right:2px; }
+  html.kb-compact .kb-done:active{ transform:scale(.95); }
+  html.kb-compact .slots{
+    min-height:72px;
+    max-height:min(calc(var(--kb-vh,100dvh) * 0.36 - 42px),188px);
+  }
+}
 </style>
 </head>
 <body>
@@ -5307,8 +5325,8 @@ html.kb-compact .ana-toggle-row .btn{ min-height:44px; }
           <div class="lc-zh" id="listenCaptionZh"></div>
         </div>
         <div class="chunk-info" id="chunkInfo"></div>
-        <!-- 键盘紧凑模式（仅手机宽度）的退出入口：浮在输入框右上角的小号「完成」玻璃钮，
-             点它收键盘并恢复全貌；非紧凑模式不显示、不占位 -->
+        <!-- 键盘紧凑模式（仅手机宽度）的退出入口：输入框外上方右对齐的小号「完成」玻璃钮，
+             不遮挡词槽横线和字；点它收键盘并恢复全貌；非紧凑模式不显示、不占位 -->
         <div class="kb-done-row"><button type="button" class="kb-done" id="kbDone" aria-label="完成打字，收起键盘并恢复全貌">完成</button></div>
         <div class="slots-wrap">
           <div class="slots" id="slots"></div>
